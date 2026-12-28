@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTA Online Planlayıcı</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GTA Plan">
+<meta name="theme-color" content="#00694b">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+:root{
+  --sign:#00694b; --sign-deep:#00523b; --paint:#fff; --amber:#ffc62e;
+  --ground:#dfe5e8; --panel:#f6f8f9; --ink:#1f2a30; --soft:#54636c; --line:#bcc7cd;
+  --road:#3a4349; --steel:#8b999f; --field:#fff; --link:#00694b; --warn-bg:#ffe9ad; --warn-ink:#4a3600;
+  --sign-font:"Bahnschrift","DIN Alternate","Avenir Next",system-ui,sans-serif;
+  --body-font:"Avenir Next","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --ground:#1c262d; --panel:#26323a; --ink:#e6edf0; --soft:#a5b4bc; --line:#43525b;
+  --road:#0f161a; --steel:#5d6c74; --field:#1c262d; --link:#6fd3ae; --warn-bg:#4d3d0f; --warn-ink:#ffe7a6;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 var(--body-font)}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+.num{font-variant-numeric:tabular-nums}
+
+/* Üst bar */
+.top{padding:20px 0 16px}
+.top .wrap{display:flex;align-items:end;gap:24px;flex-wrap:wrap}
+.top h1{font:700 22px/1.2 var(--sign-font);margin-right:auto}
+.saved{display:block;font:400 14px/1.4 var(--body-font);color:var(--soft)}
+.cash label{display:block;font-size:14px;color:var(--soft)}
+.cash input{width:250px;font:700 28px/1.2 var(--sign-font);padding:6px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--field)}
+nav{display:flex;gap:4px;border-bottom:2px solid var(--line)}
+nav button{background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--soft);border-bottom:4px solid transparent;margin-bottom:-2px;font-weight:600}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--sign)}
+nav button:hover{color:var(--ink)}
+
+/* Otoyol tabelası */
+.gantry{position:relative;display:grid;grid-template-columns:1.65fr 1fr;gap:24px;padding:46px 20px 0;margin:28px 0 40px}
+.gantry::before{content:"";position:absolute;left:0;right:0;top:20px;height:44px;border:solid var(--steel);border-width:5px 0;
+  background:repeating-linear-gradient(60deg,transparent 0 21px,var(--steel) 21px 24px),repeating-linear-gradient(-60deg,transparent 0 21px,var(--steel) 21px 24px)}
+.sign{position:relative;background:var(--sign);color:var(--paint);border-radius:16px;padding:28px 30px 26px;box-shadow:inset 0 0 0 4px var(--sign),inset 0 0 0 7px var(--paint);display:flex;flex-direction:column;align-items:flex-start}
+.tab{position:absolute;top:-33px;right:22px;background:var(--sign);border-radius:10px 10px 0 0;padding:7px 18px 5px;font:700 17px/1.3 var(--sign-font);box-shadow:inset 0 3px 0 var(--paint),inset 3px 0 0 var(--paint),inset -3px 0 0 var(--paint)}
+.sign h2{font:700 clamp(30px,4.3vw,50px)/1.06 var(--sign-font);text-wrap:balance}
+.sign.small h2{font-size:clamp(24px,2.6vw,31px)}
+.sign p{margin-top:10px;max-width:60ch}
+.sign .big{font:700 22px/1.3 var(--sign-font)}
+.sign .foot{margin-top:auto;padding-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+.bar{width:100%;height:10px;border-radius:5px;background:var(--sign-deep);margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--amber)}
+.btn{border:0;border-radius:8px;padding:10px 18px;font-weight:700;cursor:pointer;background:var(--ink);color:var(--ground)}
+.sign .btn{background:var(--paint);color:#003d2c}
+.btn.plain{background:none;color:var(--link);padding:6px 0;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn:active{transform:translateY(1px)}
+
+.cols{display:grid;grid-template-columns:1fr 330px;gap:48px;align-items:start;padding-bottom:56px}
+.sec{margin-bottom:44px}
+.sec>h2,.panel>h2{font:700 24px/1.25 var(--sign-font);margin-bottom:6px}
+.lead{color:var(--soft);max-width:68ch;margin-bottom:18px}
+
+/* Yol */
+.route{position:relative;padding-left:52px}
+.route::before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:24px;border-radius:12px;background:repeating-linear-gradient(var(--amber) 0 14px,transparent 14px 28px) center/3px 100% no-repeat,var(--road)}
+.route li{padding:0 0 24px;display:grid;grid-template-columns:1fr auto;gap:2px 20px}
+.route li:last-child{padding-bottom:4px}
+.route h3{font:700 19px/1.3 var(--sign-font)}
+.route .when{font:700 17px/1.45 var(--sign-font);text-align:right;white-space:nowrap}
+.route p{color:var(--soft);grid-column:1/-1;max-width:66ch}
+
+table{width:100%;border-collapse:collapse}
+th{font-weight:600;text-align:left;color:var(--soft);font-size:14px;padding:6px 12px 6px 0;border-bottom:2px solid var(--line)}
+td{padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th.r,td.r{text-align:right}
+th:last-child,td:last-child{padding-right:0}
+tfoot td{font-weight:700;border:0}
+
+/* Karakter paneli */
+.panel{background:var(--panel);border-radius:12px;padding:22px}
+.f{margin-top:16px}
+.f>label:not(.check),.f legend{display:block;font-weight:600;margin-bottom:4px;padding:0}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.f small,.hint{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+input[type=text],input[type=number],select{width:100%;padding:8px 10px;border:1px solid var(--steel);border-radius:6px;background:var(--field)}
+input[type=range]{width:100%;accent-color:var(--sign)}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--sign);margin:0;flex:none}
+.check{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.check input{margin-top:2px}
+.seg{display:flex;border:1px solid var(--steel);border-radius:6px;overflow:hidden}
+.seg label{flex:1;text-align:center;cursor:pointer;position:relative}
+.seg input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.seg span{display:block;padding:7px 0}
+.seg label+label{border-left:1px solid var(--steel)}
+.seg input:checked+span{background:var(--sign);color:#fff;font-weight:700}
+.seg input:focus-visible+span{outline:3px solid var(--amber);outline-offset:-3px}
+
+/* Listeler */
+.view{padding:28px 0 56px}
+.strip{background:var(--sign);color:#fff;border-radius:10px;padding:12px 18px;margin-bottom:30px;box-shadow:inset 0 0 0 2px var(--sign),inset 0 0 0 4px #fff;font:700 18px/1.4 var(--sign-font)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) 150px 110px;gap:6px 20px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.item.sub{padding:10px 0 10px 30px;border-top:0}
+.item.sub:last-child{padding-bottom:18px}
+.item .name{font-weight:700}
+.item.off{opacity:.62}
+.item .desc{color:var(--soft);font-weight:400;display:block;max-width:64ch}
+.item label.mini,.job label.mini{font-size:13px;color:var(--soft);display:block}
+.gain{color:var(--link);font-weight:600;display:block}
+.job{padding:18px 0;border-top:1px solid var(--line)}
+.job .head{display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap}
+.job h3{font:700 19px/1.3 var(--sign-font);margin-right:auto}
+.job .fields{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:12px;margin:10px 0}
+.job .acts{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
+.job.locked h3{color:var(--soft)}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-bottom:20px;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}
+.note .btn.plain{color:inherit}
+footer{border-top:2px solid var(--line);padding:24px 0 80px;color:var(--soft);font-size:15px}
+footer p{max-width:78ch;margin-bottom:10px}
+footer a{color:var(--link)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1f2a30;color:#fff;border-radius:10px;padding:12px 18px;display:flex;gap:18px;align-items:center;max-width:calc(100vw - 32px);box-shadow:0 0 0 2px #fff}
+.toast button{background:none;border:0;color:var(--amber);font-weight:700;cursor:pointer;white-space:nowrap}
+[hidden]{display:none!important}
+@media (max-width:900px){
+  .cols{grid-template-columns:1fr;gap:12px}
+  .gantry{grid-template-columns:1fr;gap:50px;padding-inline:8px}
+}
+@media (max-width:620px){
+  .wrap{padding:0 16px}
+  .cash,.cash input{width:100%}
+  nav button{padding:10px;flex:1}
+  .sign{padding:24px 22px}
+  .item{grid-template-columns:1fr 1fr}
+  .item>:first-child{grid-column:1/-1}
+  .job .fields{grid-template-columns:1fr 1fr}
+  .route li{grid-template-columns:1fr}.route .when{text-align:left}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>GTA Online Planlayıcı<span class="saved" id="saved" role="status"></span></h1>
+  <div class="cash"><label for="cash">Karakterindeki toplam para</label>
+    <input id="cash" type="text" inputmode="text" autocomplete="off" placeholder="örn. 1.500.000 veya 1,5M" data-money="cash"></div>
+</div></header>
+<div class="wrap">
+  <nav aria-label="Bölümler">
+    <button data-view="plan">Plan</button><button data-view="props">Mülklerim</button><button data-view="jobs">İşler ve soygunlar</button>
+  </nav>
+  <main>
+    <section id="v-plan"><div id="signs"></div>
+      <div class="cols"><div id="plan"></div><aside class="panel" id="char"></aside></div></section>
+    <section id="v-props" class="view" hidden></section>
+    <section id="v-jobs" class="view" hidden></section>
+  </main>
+  <footer id="foot"></footer>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script id="engine">
+/* ---------- VERİ: fiyatlar ve kazançlar (28 Aralık 2026'da derlendi) ----------
+   est:true  -> kaynaklarda açık rakam yok ya da kaynaklar çelişiyor, değer tahmin. */
+const PROPS = [
+ // Tek başına yeten işler
+ {id:'acid',cat:'Öncelikli mülkler',n:'Acid Lab',price:750000,prereq:'firstDose',why:'Tek başına yönetilen en ucuz üretim işi. Brickade 6x6 aracını First Dose görevleri verir.'},
+ {id:'acid.equip',parent:'acid',n:'Equipment Upgrade',price:250000,prereq:'fooligan',why:'Üretimi hızlandırır ve ürünün değerini artırır.'},
+ {id:'kosatka',cat:'Öncelikli mülkler',n:'Kosatka',price:2200000,why:'Cayo Perico Heist\'i açar. Warstock Cache & Carry\'den alınır.'},
+ {id:'kosatka.sparrow',parent:'kosatka',n:'Sparrow',price:1815000,why:'Cayo hazırlıklarını kısaltan helikopter. Turu yüzde 20 hızlandırdığı varsayılır.'},
+ {id:'agency',cat:'Öncelikli mülkler',n:'Agency',price:2010000,why:'Dr. Dre kontratını, Security Contract\'ları ve Payphone Hit\'leri açar.'},
+ {id:'autoshop',cat:'Öncelikli mülkler',n:'Auto Shop',price:1670000,why:'Tek başına, beklemeden art arda yapılabilen soygun kontratları. En ucuzu Mission Row.'},
+ {id:'mckenzie',cat:'Öncelikli mülkler',n:'McKenzie Field Hangar',price:1475000,why:'Oscar Guzman Flies Again görevlerini ve The Titan Job finalini açar. Grapeseed\'de, Maze Bank Foreclosures\'tan alınır.'},
+ {id:'salvage',cat:'Öncelikli mülkler',n:'Salvage Yard',price:1620000,why:'Haftada üç araç soygunu verir.'},
+ {id:'salvage.tow',parent:'salvage',n:'Tow Truck (Beater)',price:650000,why:'Araç çekme işlerini açar. Ucuz model yeterli.'},
+ // Soygun mülkleri
+ {id:'apartment',cat:'Soygun mülkleri',n:'High-end apartman',price:200000,why:'Klasik apartman soygunlarını kurmak için gerekir. En ucuzu Del Perro Heights.'},
+ {id:'arcade',cat:'Soygun mülkleri',n:'Arcade',price:1235000,why:'Diamond Casino Heist\'i açar. En az 2 oyuncu gerekir.'},
+ {id:'arcade.mct',parent:'arcade',n:'Master Control Terminal',price:1740000,noval:true,why:'Bütün işletmelerini tek ekrandan yönetirsin. Doğrudan para kazandırmaz, 4 ve üzeri işletmen varsa rahatlık sağlar.'},
+ {id:'facility',cat:'Soygun mülkleri',n:'Facility',price:1250000,why:'Doomsday Heist\'i açar. En az 2 oyuncu gerekir.'},
+ {id:'mansion',cat:'Soygun mülkleri',n:'Mansion',price:11500000,why:'Tek başına az kazandırır, asıl işlevi Art Studio\'yu barındırmak.'},
+ {id:'mansion.art',parent:'mansion',n:'Art Studio',price:4700000,why:'Kortz Center Heist\'i açar. Haftanın ilk tablosu dört kat öder.'},
+ // Pasif gelir
+ {id:'nightclub',cat:'Pasif gelir',n:'Nightclub',price:1080000,why:'Popülerlik yüksekken kasası her oyun gününde 50.000 dolara kadar dolar.'},
+ {id:'nightclub.staff',parent:'nightclub',n:'Staff Upgrade',price:475000,why:'Popülerlik daha yavaş düşer, kasa dolu kalır.'},
+ {id:'nightclub.equip',parent:'nightclub',n:'Equipment Upgrade',price:1425000,why:'Depo malları iki kat hızlı birikir. Bağlı işletmen yoksa işe yaramaz.'},
+ {id:'nightclub.tech',parent:'nightclub',n:'2-5. teknisyenler',price:878000,why:'Aynı anda beş mal türü biriktirir. Her tür için ayrı bir işletme gerekir.'},
+ {id:'bunker',cat:'Pasif gelir',n:'Bunker',price:1165000,why:'Silah üretimi. İki geliştirme olmadan kazancı düşük kalır.'},
+ {id:'bunker.equip',parent:'bunker',n:'Equipment Upgrade',price:1155000,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'bunker.staff',parent:'bunker',n:'Staff Upgrade',price:598500,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'carwash',cat:'Pasif gelir',n:'Hands On Car Wash',price:1000000,why:'Kasası, sahip olduğun işletme sayısı arttıkça büyür.'},
+ {id:'smoke',cat:'Pasif gelir',n:'Smoke on the Water',price:850000,needs:['carwash'],why:'Car Wash ağına eklenir, Weed Farm satışlarını artırır.'},
+ {id:'heli',cat:'Pasif gelir',n:'Higgins Helitours',price:900000,needs:['carwash'],why:'Car Wash ağına eklenen ikinci paravan iş.'},
+ // MC
+ {id:'clubhouse',cat:'Motosiklet kulübü işleri',n:'MC Clubhouse',price:200000,why:'Aşağıdaki beş işletmeyi alabilmek için gerekir.'},
+ {id:'coke',cat:'Motosiklet kulübü işleri',n:'Cocaine Lockup',price:975000,needs:['clubhouse'],why:'En kârlı MC işi.'},
+ {id:'coke.equip',parent:'coke',n:'Equipment Upgrade',price:935000,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'coke.staff',parent:'coke',n:'Staff Upgrade',price:390000,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'meth',cat:'Motosiklet kulübü işleri',n:'Methamphetamine Lab',price:910000,needs:['clubhouse'],why:'İkinci en kârlı MC işi.'},
+ {id:'meth.equip',parent:'meth',n:'Equipment Upgrade',price:1100000,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'meth.staff',parent:'meth',n:'Staff Upgrade',price:331500,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'cashf',cat:'Motosiklet kulübü işleri',n:'Counterfeit Cash Factory',price:845000,needs:['clubhouse'],why:'Meth Lab\'e yakın kazanç, daha ucuz kurulum.'},
+ {id:'cashf.equip',parent:'cashf',n:'Equipment Upgrade',price:880000,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'cashf.staff',parent:'cashf',n:'Staff Upgrade',price:273000,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'weed',cat:'Motosiklet kulübü işleri',n:'Weed Farm',price:715000,needs:['clubhouse'],why:'Orta kazançlı, en çok Nightclub deposunu beslemek için alınır.'},
+ {id:'weed.equip',parent:'weed',n:'Equipment Upgrade',price:990000,est:true,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'weed.staff',parent:'weed',n:'Staff Upgrade',price:273000,est:true,why:'Üretimi hızlandırır ve değeri artırır.'},
+ {id:'docs',cat:'Motosiklet kulübü işleri',n:'Document Forgery Office',price:650000,needs:['clubhouse'],why:'En düşük kazançlı MC işi, yalnızca Nightclub deposunu beslemek için.'},
+ // Diğer
+ {id:'office',cat:'Diğer',n:'CEO Office',price:1000000,why:'Special Cargo ve Vehicle Cargo depolarını açar. En ucuzu Maze Bank West.'},
+ {id:'crates',cat:'Diğer',n:'Special Cargo Warehouse (büyük)',price:1900000,est:true,needs:['office'],why:'111 kasalık depo. Doldurması uzun sürer. Küçük depo 250.000 dolardan başlar.'},
+ {id:'vehwh',cat:'Diğer',n:'Vehicle Warehouse',price:1500000,needs:['office'],why:'Araç çalıp satarsın, kolay ama hızı orta.'},
+ {id:'bail',cat:'Diğer',n:'Bail Office',price:1650000,why:'Ödül avcılığı. Rahat ama kazancı düşük.'},
+ {id:'garment',cat:'Diğer',n:'Garment Factory',price:2350000,why:'FIB Files görevlerini açar.'},
+ {id:'hangar',cat:'Diğer',n:'Hangar (Smuggler\'s Run)',price:1200000,why:'Hava kargosu ve uçak deposu. McKenzie Field Hangar\'dan farklı bir mülktür.'},
+ {id:'terrorbyte',cat:'Diğer',n:'Terrorbyte',price:1375000,needs:['nightclub'],noval:true,why:'Oppressor Mk II\'yi geliştirmek için gerekir.'},
+ {id:'kuruma',cat:'Araçlar',n:'Armored Kuruma',price:525000,noval:true,why:'Kurşun geçirmez araç, NPC\'li görevleri tek başına kolaylaştırır. Bu fiyat Fleeca Job sonrası geçerlidir. Para kazandırmadığı için plana girmez.'},
+ {id:'mk2',cat:'Araçlar',n:'Oppressor Mk II',price:8000000,noval:true,why:'Görevler arası yolu kısaltır. Almak istiyorsan Plan bölümünde hedef olarak yaz.'}
+];
+const JOBS = [
+ {id:'cluckin',n:'Cluckin\' Bell Farm Raid',heist:true,needs:[],minP:1,pay:400000,first:600000,min:50,cd:60,how:'Mülk ve kurulum ücreti gerekmez. Haritadaki V işaretinden Vincent ile başlar.'},
+ {id:'knoway',n:'KnoWay Out',needs:[],minP:1,pay:245000,first:455700,hard:367500,hardFirst:683550,min:75,cd:60,est:true,how:'Mülk gerekmez. Little Seoul\'da Calais Avenue üzerindeki Xero benzinliğinin ankesörlü telefonundan başlar.'},
+ {id:'cayo',n:'Cayo Perico Heist',heist:true,needs:['kosatka'],minP:1,pay:900000,hard:970000,fee:100000,min:75,cd:144,mods:{'kosatka.sparrow':.8},how:'Kosatka\'daki planlama ekranından başlar. Tek başına 144 dakika bekleme süresi var. Ana hedef çoğu turda Sinsimito Tequila, kazancı ikincil ganimet belirler.'},
+ {id:'titan',n:'The Titan Job',heist:true,needs:['mckenzie'],minP:1,pay:500000,first:750000,hard:750000,hardFirst:1125000,min:60,cd:60,how:'Hangar ofisindeki dizüstünden Oscar Guzman Flies Again\'i seç. Zor mod, Normal\'i bir kez bitirince açılır.'},
+ {id:'dre',n:'Dr. Dre: The Data Leaks',heist:true,needs:['agency'],minP:1,pay:900000,first:1099800,min:140,cd:60,est:true,how:'Agency bilgisayarından başlar. Önce bir Security Contract bitirmen gerekir.'},
+ {id:'autoc',n:'Auto Shop soygun kontratları',needs:['autoshop'],minP:1,pay:200000,cut:.1,min:35,cd:0,how:'Auto Shop\'taki iş panosundan seçilir. Panoda Union Depository varsa önce onu yap, 300.000 dolar öder.'},
+ {id:'salv',n:'Salvage Yard araç soygunları',needs:['salvage'],minP:1,pay:320000,fee:20000,min:75,cd:0,cap:3,how:'Haftada en fazla üç tane. Aracı parçalamak yerine satmayı değerlendir.'},
+ {id:'tow',n:'Araç çekme işleri',needs:['salvage.tow'],minP:1,pay:45000,min:17,cd:3,est:true,how:'Salvage Yard\'daki çekiciyle başlar.'},
+ {id:'kortz',n:'Kortz Center Heist',heist:true,needs:['mansion.art'],minP:1,pay:390000,first:1700000,fee:100000,min:88,cd:48,how:'Art Studio\'dan başlar. Asıl kazanç haftanın ilk turunda.'},
+ {id:'casino',n:'Diamond Casino Heist',heist:true,needs:['arcade'],minP:2,pay:1900000,first:3500000,cut:.1,split:2,min:110,cd:48,est:true,how:'Arcade\'in bodrumundan başlar. Rakam iki kişi eşit bölüşünce sana düşen paydır.'},
+ {id:'doom',n:'Doomsday Heist (üç perde)',heist:true,needs:['facility'],minP:2,pay:2000000,split:2,min:210,cd:48,est:true,how:'Facility\'deki planlama odasından başlar. Uzun sürer, hazırlıkları çoktur.'},
+ {id:'fleeca',n:'The Fleeca Job',heist:true,needs:['apartment'],minP:2,rank:12,pay:250000,first:375000,split:2,min:40,cd:0,est:true,how:'Apartmandaki planlama odasından başlar. Bitirince Armored Kuruma ucuzlar.'},
+ {id:'classic',n:'Prison Break, Humane Labs, Series A',heist:true,needs:['apartment'],minP:4,rank:12,pay:475000,first:712500,split:4,min:80,cd:0,est:true,how:'Tam dört oyuncu ister, sırayla açılırlar.'},
+ {id:'pacific',n:'The Pacific Standard Job',heist:true,needs:['apartment'],minP:4,rank:12,pay:1125000,fee:100000,split:4,min:105,cd:0,how:'Tam dört oyuncu ister, diğer apartman soygunlarından sonra açılır.'},
+ {id:'phone',n:'Payphone Hits',needs:['agency'],minP:1,pay:45000,min:10,cd:10,est:true,how:'Birkaç Security Contract sonrası Franklin\'den istenir. Bonus koşulunu yerine getirirsen tam öder.'},
+ {id:'security',n:'Security Contracts',needs:['agency'],minP:1,pay:50000,min:15,cd:5,est:true,how:'Agency bilgisayarından alınır. Sayısı arttıkça Agency kasası da büyür.'},
+ {id:'bounty',n:'Ödül avcılığı',needs:['bail'],minP:1,pay:40000,min:20,cd:5,est:true,how:'Bail Office\'ten başlar. Hedefi canlı getirmek daha çok öder.'},
+ {id:'fib',n:'The FIB Files',needs:['garment'],minP:1,pay:150000,first:300000,fee:20000,min:50,cd:20,est:true,how:'Garment Factory\'deki bilgisayardan başlar. Haftada bir Priority File 300.000 dolar öder.'},
+ {id:'vehc',n:'Vehicle Cargo',needs:['vehwh'],minP:1,pay:80000,min:30,cd:0,how:'Üst sınıf araçları çalıp sat.'},
+ {id:'crate',n:'Special Cargo',needs:['crates'],minP:1,pay:2220000,fee:666000,min:720,cd:0,how:'111 kasayı doldurup tek seferde sat. Süre, deponun tamamı içindir.'},
+ {id:'air',n:'Hava kargosu',needs:['hangar'],minP:1,pay:80000,min:60,cd:0,est:true,how:'Hangar\'dan başlar.'},
+ {id:'vip',n:'VIP işleri (Headhunter, Sightseer)',needs:[],minP:1,pay:24000,min:12,cd:3,how:'Etkileşim menüsünden SecuroServ VIP olarak başlatılır. Bankada 50.000 dolar gerekir.'}
+];
+const lvl=(id,none,eq,st)=>o=>{const e=o.has(id+'.equip'),s=o.has(id+'.staff');return e&&s?1:e?eq:s?st:none};
+const FEED=['coke','meth','cashf','weed','docs','bunker'];
+const PASSIVE = [
+ {id:'p.acid',n:'Acid Lab üretimi',needs:['acid'],pay:50000,f:o=>o.has('acid.equip')?1:.4,ov:3},
+ {id:'p.bunker',n:'Bunker üretimi',needs:['bunker'],pay:57700,f:lvl('bunker',.16,.57,.42),ov:3},
+ {id:'p.coke',n:'Cocaine Lockup üretimi',needs:['clubhouse','coke'],pay:67500,f:lvl('coke',.35,.7,.5),ov:4},
+ {id:'p.meth',n:'Meth Lab üretimi',needs:['clubhouse','meth'],pay:43100,f:lvl('meth',.35,.7,.5),ov:4},
+ {id:'p.cashf',n:'Counterfeit Cash üretimi',needs:['clubhouse','cashf'],pay:40800,f:lvl('cashf',.35,.7,.5),ov:4},
+ {id:'p.weed',n:'Weed Farm üretimi',needs:['clubhouse','weed'],pay:36600,f:lvl('weed',.35,.7,.5),ov:4},
+ {id:'p.docs',n:'Document Forgery üretimi',needs:['clubhouse','docs'],pay:22500,f:()=>.4,ov:4},
+ {id:'p.safe',n:'Nightclub kasası',needs:['nightclub'],pay:58000,f:o=>o.has('nightclub.staff')?1:.86,ov:4},
+ {id:'p.ware',n:'Nightclub deposu',needs:['nightclub'],pay:50000,f:o=>Math.min(FEED.filter(x=>o.has(x)).length,o.has('nightclub.tech')?5:1)/5*(o.has('nightclub.equip')?1:.5),ov:1},
+ {id:'p.wash',n:'Paravan iş kasası',needs:['carwash'],pay:37500,f:o=>Math.min(1,.35+.15*(o.has('smoke')+o.has('heli'))+.05*[...FEED,'acid','nightclub'].filter(x=>o.has(x)).length),ov:1.5,est:true},
+ {id:'p.arc',n:'Arcade kasası',needs:['arcade'],pay:6000,f:()=>1,ov:.5}
+];
+const FLAGS={
+ firstDose:{n:'First Dose görevlerini bitirdim',title:'First Dose görevlerini bitir',how:'Altı ücretsiz görev, Sandy Shores yakınındaki R işaretinden Ron ile başlar. Sonunda Acid Lab\'i kuracağın Brickade 6x6 senin olur.'},
+ fooligan:{n:'10 Fooligan Job yaptım',title:'10 Fooligan Job tamamla',how:'Dax\'i telefondan arayıp iş iste. Onuncudan sonra Acid Lab ekipman geliştirmesi açılır.'}
+};
+const PX=Object.fromEntries(PROPS.map(p=>[p.id,p])), JX=Object.fromEntries(JOBS.map(j=>[j.id,j]));
+const WEEK=6048e5, weekId=(t=Date.now())=>Math.floor((t-36e6)/WEEK); // hafta perşembe 10:00 UTC'de döner
+
+const DEFAULTS=()=>({v:1,cash:0,reserve:100000,rank:null,players:1,hours:10,hard:false,plus:false,goal:'money',
+ target:{name:'',price:0},owned:[],flags:{},done:{},hidden:{},ov:{},disc:{},mult:{},multWeek:null,week:{id:weekId(),runs:{}}});
+
+/* Dışarıdan gelen kaydı yalnızca bilinen alanlarla kabul eder */
+function clean(x){
+ const d=DEFAULTS(); if(!x||typeof x!=='object') return d;
+ const N=(v,a,b,def)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):def, has=(o,k)=>o&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
+ const all=[...PROPS,...JOBS,...PASSIVE].map(i=>i.id);
+ d.cash=N(x.cash,0,1e11,0); d.reserve=N(x.reserve,0,1e11,1e5); d.rank=x.rank==null?null:N(x.rank,1,8000,null);
+ d.players=N(Math.round(x.players),1,4,1); d.hours=N(x.hours,1,60,10); d.hard=!!x.hard; d.plus=!!x.plus;
+ if(['money','passive','heists','target'].includes(x.goal)) d.goal=x.goal;
+ if(x.target) d.target={name:String(x.target.name||'').slice(0,60),price:N(x.target.price,0,1e11,0)};
+ if(Array.isArray(x.owned)) d.owned=[...new Set(x.owned.filter(i=>has(PX,i)))];
+ for(const k in FLAGS) if(has(x.flags,k)&&x.flags[k]) d.flags[k]=true;
+ for(const j of JOBS){ if(has(x.done,j.id)&&x.done[j.id]) d.done[j.id]=true; if(has(x.hidden,j.id)&&x.hidden[j.id]) d.hidden[j.id]=true; }
+ for(const id of all){
+  if(has(x.ov,id)&&typeof x.ov[id]==='object') for(const f of ['price','pay','first','min']){const v=N((x.ov[id]||{})[f],0,1e11,null); if(v!=null&&!(f==='min'&&v<1)) (d.ov[id]??={})[f]=v;}
+  if(has(x.disc,id)){const v=N(x.disc[id],0,100,0); if(v) d.disc[id]=v;}
+  if(has(x.mult,id)){const v=N(x.mult[id],1,5,1); if(v>1) d.mult[id]=v;}
+ }
+ d.multWeek=typeof x.multWeek==='number'?x.multWeek:null;
+ if(x.week&&x.week.id===d.week.id) for(const j of JOBS){const v=N((x.week.runs||{})[j.id],0,999,0); if(v) d.week.runs[j.id]=v;}
+ return d;
+}
+
+const price=(s,id)=>{const p=PX[id];let v=s.ov[id]?.price??p.price;if(id==='mansion'&&s.plus&&s.ov[id]?.price==null)v-=2e6;return Math.round(v*(1-(s.disc[id]||0)/100));};
+const val=(s,j,f)=>{const o=s.ov[j.id]?.[f];if(o!=null)return o;if(s.hard){if(f==='pay'&&j.hard)return j.hard;if(f==='first'&&j.hardFirst)return j.hardFirst;}return j[f];};
+const minutes=(s,j,o)=>{if(s.ov[j.id]?.min!=null)return s.ov[j.id].min;let m=j.min;for(const k in j.mods||{})if(o.has(k))m*=j.mods[k];return m;};
+function net(s,j,first){
+ const g=first?(val(s,j,'first')??val(s,j,'pay')):val(s,j,'pay');
+ return Math.round(g*(s.mult[j.id]||1)*(1-(j.cut||0))/(j.split||1)-(j.fee||0)/(j.split||1));
+}
+const playable=(s,j,o)=>!s.hidden[j.id]&&s.players>=j.minP&&!(j.rank&&s.rank!=null&&s.rank<j.rank)&&j.needs.every(n=>o.has(n));
+
+/* Haftayı en kârlı işten başlayarak doldurur.
+   steady: kalıcı ortalama (haftalık ilk bonuslar hep var). Değilse bu hafta yapılanlar düşülür. */
+function fill(s,o,{steady=true,whole=false}={}){
+ const T=s.hours*60, it=[];
+ for(const j of JOBS){
+  if(!playable(s,j,o)) continue;
+  const m=minutes(s,j,o), ran=steady?0:(s.week.runs[j.id]||0);
+  let max=j.cap?j.cap-ran:Math.max(1,T/(m+j.cd));
+  if(val(s,j,'first')!=null&&!ran){it.push({j,first:true,pay:net(s,j,true),min:m,max:1});max-=1;}
+  if(max>0) it.push({j,pay:net(s,j,false),min:m,max});
+ }
+ for(const p of PASSIVE){
+  if(!p.needs.every(n=>o.has(n))) continue;
+  const f=p.f(o); if(f>0) it.push({p,pay:(s.ov[p.id]?.pay??p.pay)*f*(s.mult[p.id]||1),min:p.ov,max:s.hours});
+ }
+ it.sort((a,b)=>b.pay/b.min-a.pay/a.min);
+ let left=T; const rows=[];
+ for(const i of it){
+  if(i.pay<=0||left<=0) continue;
+  let r=Math.min(i.max,left/i.min);
+  if(whole&&i.j) r=Math.min(Math.max(1,Math.floor(i.max)),Math.floor(left/i.min+.15));
+  if(r<=0) continue;
+  left-=r*i.min; rows.push({...i,runs:r,total:r*i.pay});
+ }
+ const passive=rows.filter(r=>r.p).reduce((a,r)=>a+r.total,0), total=rows.reduce((a,r)=>a+r.total,0);
+ return {rows,passive,active:total-passive,total,items:it};
+}
+const rate=(s,o)=>Math.max(fill(s,o).total/s.hours,1);
+
+function closure(ids,o){
+ const out=[],go=id=>{if(o.has(id)||out.includes(id))return;const p=PX[id];if(p.parent)go(p.parent);(p.needs||[]).forEach(go);out.push(id);};
+ ids.forEach(go); return out;
+}
+function bundles(o){
+ const seen=new Set(),out=[],add=ids=>{const b=closure(ids,o),k=b.join();if(b.length&&!seen.has(k)){seen.add(k);out.push(b);}};
+ for(const p of PROPS){
+  if(p.noval) continue;
+  if(!o.has(p.id)) add([p.id]);
+  if(!p.parent){const u=PROPS.filter(x=>x.parent===p.id&&!x.noval&&!o.has(x.id)).map(x=>x.id);if(u.length) add([p.id,...u]);}
+ }
+ return out;
+}
+/* Bir sonraki alım. Skor = paranın birikme süresi + alımın kendini çıkarma süresi (oyun saati). */
+function pick(s,o,cash){
+ const base=fill(s,o), I=Math.max(base.total/s.hours,1), wait=c=>Math.max(0,c+s.reserve-cash)/I;
+ if(s.goal==='heists'){
+  const c=JOBS.filter(j=>j.heist&&!s.done[j.id]&&!s.hidden[j.id]&&s.players>=j.minP).map(j=>({ids:closure(j.needs,o),job:j})).filter(x=>x.ids.length)
+   .map(x=>({...x,cost:x.ids.reduce((a,i)=>a+price(s,i),0)})).sort((a,b)=>a.cost-b.cost)[0];
+  if(c) return {...c,wait:wait(c.cost),I,I2:rate(s,new Set([...o,...c.ids]))};
+ }
+ let best=null; const tgt=s.goal==='target'&&s.target.price>0&&!s._got?s.target.price:0;
+ const T0=tgt?wait(tgt):Infinity;
+ for(const ids of bundles(o)){
+  const cost=ids.reduce((a,i)=>a+price(s,i),0), n=fill(s,new Set([...o,...ids]));
+  const dA=(n.active-base.active)/s.hours,dP=(n.passive-base.passive)/s.hours,d=dA+dP;
+  const worth=s.goal==='passive'?dP+.2*dA:d;
+  if(worth<500||d<=0) continue;
+  const w=wait(cost),I2=n.total/s.hours, back=cost/worth;
+  const score=tgt?w+Math.max(0,tgt+s.reserve-Math.max(s.reserve,cash-cost))/I2:w+back;
+  if(!best||score<best.score) best={ids,cost,wait:w,score,back:cost/d,gain:d,I,I2};
+ }
+ if(tgt&&(!best||best.score>T0*.97)) return {target:true,ids:[],cost:tgt,wait:T0,I,I2:I};
+ return best;
+}
+function roadmap(s,n=6){
+ const q={...s},o=new Set(s.owned),out=[]; let cash=s.cash,t=0;
+ for(let i=0;i<n;i++){
+  const b=pick(q,o,cash); if(!b) break;
+  t+=b.wait; cash=Math.max(cash,b.cost+s.reserve)-b.cost;
+  if(b.target) q._got=true; else {b.ids.forEach(x=>o.add(x)); if(b.job) q.done={...q.done,[b.job.id]:true};}
+  out.push({...b,at:t});
+ }
+ return out;
+}
+/* Şu anda oynanacak işler, en iyiden başlayarak */
+function playNow(s){
+ const o=new Set(s.owned),seen=new Set();
+ let l=fill(s,o,{steady:false}).items.filter(i=>i.j&&i.pay>0&&!seen.has(i.j.id)&&seen.add(i.j.id));
+ if(s.goal==='heists'){const u=l.filter(i=>i.j.heist&&!s.done[i.j.id]);l=[...u,...l.filter(i=>!u.includes(i))];}
+ return l;
+}
+function advise(s){
+ const route=roadmap(s), jobs=playNow(s), next=route[0]||null; let buy=null,flag=null;
+ if(next&&!next.target){
+  const id=next.ids[0], pr=PX[id].prereq;
+  if(pr&&!s.flags[pr]) flag=pr;
+  buy={id,cost:price(s,id)};
+ }
+ if(next?.target) buy={target:true,cost:next.cost};
+ const can=buy&&s.cash>=buy.cost+(buy.cost?s.reserve:0);
+ return {route,jobs,next,buy,flag,can};
+}
+function parseMoney(t){
+ t=String(t).trim().toLowerCase().replace(/[$\s]/g,''); if(!t) return 0;
+ const m=t.match(/^([\d.,]+)(k|b|bin|m|mn|milyon|mr|milyar)$/);
+ if(m){const v=parseFloat(m[1].replace(',','.'));return isFinite(v)?Math.round(v*({k:1e3,b:1e3,bin:1e3,mr:1e9,milyar:1e9}[m[2]]||1e6)):null;}
+ if(/^\d{1,3}[.,]\d{1,2}$/.test(t)) return Math.round(parseFloat(t.replace(',','.'))*1e6);
+ return /^[\d.,]+$/.test(t)&&/\d/.test(t)?parseInt(t.replace(/\D/g,''),10):null;
+}
+</script>
+
+<script>
+const KEY='gta-planner-v1', $=q=>document.querySelector(q);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>'$'+Math.round(n).toLocaleString('tr-TR');
+const short=n=>n>=1e6?'$'+(n/1e6).toLocaleString('tr-TR',{maximumFractionDigits:n>=1e7?1:2})+'M':n>=1e3?'$'+Math.round(n/1e3).toLocaleString('tr-TR')+'K':fmt(n);
+const hrs=h=>h<.1?'hemen':h<1?`${Math.max(5,Math.round(h*12)*5)} dakika`:`${(h<10?Math.round(h*2)/2:Math.round(h)).toLocaleString('tr-TR')} saat`;
+const mins=m=>m>=120?hrs(m/60):`${Math.round(m)} dakika`;
+let S,view='plan',canSave=true;
+
+function load(){try{const r=localStorage.getItem(KEY);return clean(r?JSON.parse(r):null);}catch(e){return clean(null);}}
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true;$('#saved').textContent='Bütün bilgilerin bu tarayıcıda kayıtlı';}
+ catch(e){canSave=false;$('#saved').textContent='Bu tarayıcı kayda izin vermiyor. Aşağıdan yedek dosyası indir.';}
+}
+function rollWeek(){const w=weekId();if(S.week.id!==w)S.week={id:w,runs:{}};}
+const names=ids=>ids.map((i,k)=>{const p=PX[i];return p.parent&&!ids.includes(p.parent)?`${PX[p.parent].n} ${p.n}`:p.n;}).join(' + ');
+const fullName=id=>PX[id].parent?`${PX[PX[id].parent].n}: ${PX[id].n}`:PX[id].n;
+
+/* ---------- Plan ---------- */
+function jobSign(i,tab,small){
+ const j=i.j;
+ return `<div class="sign ${small?'small':''}"><span class="tab">${tab}</span><h2>${esc(j.n)}</h2>
+  <p class="big num">${fmt(i.pay)}, yaklaşık ${mins(i.min)}</p>
+  ${small?'':`<p>${i.first?'Haftanın ilk turu olduğu için bonuslu öder. ':''}${esc(j.how)}</p>`}
+  <div class="foot"><button class="btn" data-act="ran" data-id="${j.id}">Yaptım, parayı ekle</button></div></div>`;
+}
+function renderSigns(){
+ const a=advise(S),j=a.jobs[0]; let L='',R='';
+ const flagSign=()=>`<div class="sign"><span class="tab">Şimdi oyna</span><h2>${FLAGS[a.flag].title}</h2><p>${FLAGS[a.flag].how}</p><div class="foot"><button class="btn" data-act="flag" data-id="${a.flag}">Bitirdim</button></div></div>`;
+ const why=()=>{const b=a.next; if(b.target) return 'Hedefin için yeterli paran var.';
+  const p=PX[a.buy.id]; return esc(p.why)+(b.job?` ${esc(b.job.n)} için gerekiyor.`:b.back?` ${b.ids.length>1?`${esc(names(b.ids))} birlikte`:'Kendini'} yaklaşık ${hrs(b.back)} oynayınca çıkarır.`:'');};
+ const bname=a.buy&&(a.buy.target?esc(S.target.name||'Hedefin'):esc(fullName(a.buy.id)));
+ if(a.can&&a.flag) L=flagSign();
+ else if(a.can) L=`<div class="sign"><span class="tab">Şimdi al</span><h2>${bname}</h2><p class="big num">${fmt(a.buy.cost)}, paran yetiyor</p><p>${why()}</p><div class="foot"><button class="btn" data-act="buy" data-id="${a.buy.target?'_target':a.buy.id}">Satın aldım</button></div></div>`;
+ else if(j) L=jobSign(j,'Şimdi oyna');
+ else L=`<div class="sign"><span class="tab">Şimdi oyna</span><h2>Oynanacak iş kalmadı</h2><p>Bütün işleri önerilerden çıkarmışsın. İşler ve soygunlar bölümünden en az birini geri aç.</p></div>`;
+ if(a.can) R=j?jobSign(j,'Sonra oyna',true):'';
+ else if(a.buy){
+  const need=a.buy.cost+S.reserve,miss=need-S.cash,n=j?Math.ceil(miss/j.pay):0;
+  R=`<div class="sign small"><span class="tab">Sıradaki alım</span><h2>${bname}</h2><p class="big num">${fmt(miss)} eksik</p>
+   <div class="bar" role="img" aria-label="Yüzde ${Math.floor(S.cash/need*100)} birikti"><i style="width:${Math.min(100,S.cash/need*100)}%"></i></div>
+   <p>${j&&n<=3&&!j.first?`Soldaki işten ${n} tur yeter.`:`Yaklaşık ${hrs(miss/a.next.I)} oyunla birikir.`}${S.reserve?` Kenarda ${short(S.reserve)} kalacak şekilde hesaplandı.`:''}</p></div>`;
+ } else R=`<div class="sign small"><span class="tab">Sıradaki alım</span><h2>Kârlı alım kalmadı</h2><p>Bu ayarlarla gelirini artıracak bir mülk yok. Hedefini değiştirebilir ya da parayı istediğin araca harcayabilirsin.</p></div>`;
+ $('#signs').innerHTML=`<div class="gantry">${L}${R}</div>`;
+ return a;
+}
+function renderPlan(a){
+ const w=fill(S,new Set(S.owned),{steady:false,whole:true}), rows=[...w.rows].sort((x,y)=>(!!x.p)-(!!y.p)), alt=a.jobs[1];
+ const empty=!S.cash&&!S.owned.length;
+ $('#plan').innerHTML=`
+ ${empty?`<p class="note">Bu plan sıfırdan başlayan bir karakter için. Yukarıya paranı yaz, Mülklerim bölümünde sahip olduklarını işaretle, plan sana göre değişsin.</p>`:''}
+ <section class="sec"><h2>Yol haritan</h2>
+  <p class="lead">Sıra, her alımın ne kadar sürede birikeceğine ve kendini ne kadar sürede çıkaracağına göre belirlenir. Süreler oyunda geçen saattir.</p>
+  ${a.route.length?`<ol class="route">${a.route.map(b=>`<li><h3>${b.target?esc(S.target.name||'Hedefin'):esc(names(b.ids))}</h3><span class="when num">${b.at<.1?'şimdi':'~'+hrs(b.at)+' sonra'}</span>
+   <p class="num">${fmt(b.cost)}${b.target?', hedefine ulaştın.':b.job?`, ${esc(b.job.n)} için.`:`, saatlik gelirini ${short(b.I)} seviyesinden ${short(b.I2)} seviyesine çıkarır.`}</p></li>`).join('')}</ol>`:'<p>Listelenecek alım yok.</p>'}
+ </section>
+ <section class="sec"><h2>Bu hafta ne oynamalısın</h2>
+  <p class="lead">Haftada ${S.hours} saat için en kârlı dağılım. ${alt?`Bekleme süresine takılırsan ${esc(alt.j.n)} ile devam et.`:''}</p>
+  <table><thead><tr><th>İş</th><th class="r">Tur</th><th class="r">Süre</th><th class="r">Kazanç</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${esc(r.j?r.j.n:r.p.n)}${r.first?' (haftanın ilk turu)':''}</td><td class="r num">${r.j?r.runs:'pasif'}</td><td class="r num">${mins(r.runs*r.min)}</td><td class="r num">${fmt(r.total)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td colspan="3">Haftalık toplam</td><td class="r num">${fmt(w.total)}</td></tr></tfoot></table>
+ </section>`;
+}
+function renderChar(){
+ const g={money:'En hızlı para',passive:'Pasif gelir',heists:'Bütün soygunları bitirmek',target:'Belirli bir şeyi almak'};
+ $('#char').innerHTML=`<h2>Karakterin</h2>
+ <fieldset class="f"><legend>Kaç kişi oynuyorsun?</legend><div class="seg">${[1,2,3,4].map(n=>`<label><input type="radio" name="players" value="${n}" ${S.players===n?'checked':''}><span>${n}</span></label>`).join('')}</div>
+  <small>Güvenebileceğin arkadaş sayısı, sen dahil.</small></fieldset>
+ <div class="f"><label for="hours">Haftada <span id="hv" class="num">${S.hours}</span> saat oynuyorum</label><input type="range" id="hours" min="1" max="60" value="${S.hours}"></div>
+ <div class="f"><label for="goal">Hedefim</label><select id="goal">${Object.entries(g).map(([k,v])=>`<option value="${k}" ${S.goal===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div id="tg" ${S.goal==='target'?'':'hidden'}><div class="f"><label for="tn">Ne almak istiyorsun?</label><input type="text" id="tn" maxlength="60" value="${esc(S.target.name)}" placeholder="örn. Oppressor Mk II"></div>
+  <div class="f"><label for="tp">Fiyatı</label><input type="text" id="tp" data-money="target" value="${S.target.price?fmt(S.target.price):''}" placeholder="örn. 8M"></div></div>
+ <div class="f"><label for="rank">Rank</label><input type="number" id="rank" min="1" max="8000" value="${S.rank??''}" placeholder="örn. 45"><small>12 altındaysa apartman soygunları önerilmez.</small></div>
+ <div class="f"><label for="res">Kenarda kalsın</label><input type="text" id="res" data-money="reserve" value="${fmt(S.reserve)}"><small>Soygun kurulumu ve mermi için harcanmayacak tutar.</small></div>
+ <div class="f"><label class="check"><input type="checkbox" data-set="hard" ${S.hard?'checked':''}><span>Soygunları zor modda oynarım</span></label></div>
+ <div class="f"><label class="check"><input type="checkbox" data-set="plus" ${S.plus?'checked':''}><span>GTA+ üyesiyim<small>Mansion fiyatından 2.000.000 dolar düşer.</small></span></label></div>
+ ${Object.entries(FLAGS).map(([k,f])=>`<div class="f"><label class="check"><input type="checkbox" data-flag="${k}" ${S.flags[k]?'checked':''}><span>${f.n}</span></label></div>`).join('')}`;
+}
+
+/* ---------- Mülkler ---------- */
+function gainText(id,base,o){
+ if(o.has(id)) return '';
+ const p=PX[id]; if(p.parent&&!o.has(p.parent)) return '';
+ const ids=closure([id],o),n=fill(S,new Set([...o,...ids])).total,d=(n-base)/S.hours;
+ return d>=500?`Saatlik gelire katkısı ${short(d)}`:'';
+}
+function propRow(p,o,base){
+ const own=o.has(p.id),lock=p.parent&&!o.has(p.parent),g=gainText(p.id,base,o);
+ return `<div class="item ${p.parent?'sub':''} ${lock?'off':''}"><label class="check"><input type="checkbox" data-own="${p.id}" ${own?'checked':''} ${lock?'disabled':''}>
+  <span><span class="name">${esc(p.n)}</span><span class="desc">${esc(p.why)}${p.est?' Fiyat tahminidir.':''}</span><span class="gain num" data-gain="${p.id}">${g}</span></span></label>
+  <div><label class="mini" for="pr-${p.id}">Fiyat</label><input class="num" type="text" id="pr-${p.id}" data-money="price" data-id="${p.id}" value="${fmt(S.ov[p.id]?.price??p.price)}"></div>
+  <div><label class="mini" for="ds-${p.id}">Bu hafta indirim</label><select id="ds-${p.id}" data-disc="${p.id}">${[0,10,15,20,25,30,35,40,50,60,70,100].concat([0,10,15,20,25,30,35,40,50,60,70,100].includes(S.disc[p.id]||0)?[]:[S.disc[p.id]]).map(v=>`<option value="${v}" ${(S.disc[p.id]||0)===v?'selected':''}>${v?'%'+v:'yok'}</option>`).join('')}</select></div></div>`;
+}
+const strip=()=>{const a=advise(S),b=a.buy&&(a.buy.target?S.target.name||'Hedefin':fullName(a.buy.id));
+ return a.can&&!a.flag?`Şimdi al: ${esc(b)}`:a.can?`Şimdi oyna: ${FLAGS[a.flag].title}`:`${a.jobs[0]?`Şimdi oyna: ${esc(a.jobs[0].j.n)}`:'Oynanacak iş kalmadı'}${b?`. Sıradaki alım: ${esc(b)}`:''}`;};
+function stale(){return S.multWeek!=null&&S.multWeek!==weekId()&&(Object.keys(S.mult).length||Object.keys(S.disc).length)?
+ `<div class="note">Girdiğin bonus ve indirimler önceki haftadan kalma.<button class="btn plain" data-act="clearWeek">Hepsini kaldır</button></div>`:'';}
+function renderProps(){
+ const o=new Set(S.owned),base=fill(S,o).total,cats=[...new Set(PROPS.filter(p=>p.cat).map(p=>p.cat))];
+ const spent=S.owned.reduce((a,i)=>a+(S.ov[i]?.price??PX[i].price),0);
+ $('#v-props').innerHTML=`<div class="strip js-strip">${strip()}</div>${stale()}
+ <p class="lead">Sahip olduklarını işaretle, paran değişmez. Fiyatlar en ucuz konuma göredir, oyunda farklı görürsen üzerine yaz. ${S.owned.length?`Şu an ${S.owned.length} kayıt işaretli, toplam değeri ${short(spent)}.`:''}</p>
+ ${cats.map(c=>`<section class="sec"><h2>${c}</h2>${PROPS.filter(p=>p.cat===c).map(p=>propRow(p,o,base)+PROPS.filter(u=>u.parent===p.id).map(u=>propRow(u,o,base)).join('')).join('')}</section>`).join('')}`;
+}
+
+/* ---------- İşler ---------- */
+function jobRow(j,o){
+ const miss=closure(j.needs,o),ran=S.week.runs[j.id]||0,ok=playable(S,j,o),first=val(S,j,'first')!=null&&!ran;
+ const block=miss.length?`Gerekli: ${esc(names(miss))}`:S.players<j.minP?`En az ${j.minP} oyuncu gerekir`:j.rank&&S.rank!=null&&S.rank<j.rank?`Rank ${j.rank} gerekir`:S.hidden[j.id]?'Önerilerden çıkarıldı':'';
+ const n=net(S,j,first),h=n/minutes(S,j,o)*60, fld=(f,l,m)=>`<div><label class="mini" for="${f}-${j.id}">${l}</label><input class="num" id="${f}-${j.id}" ${m?`type="text" data-money="${f}" value="${fmt(val(S,j,f))}"`:`type="number" min="1" max="2000" data-min value="${Math.round(minutes(S,j,o))}"`} data-id="${j.id}"></div>`;
+ return `<article class="job ${ok?'':'locked'}"><div class="head"><h3>${esc(j.n)}</h3><span class="num" data-rate="${j.id}">${block||`Eline geçen ${fmt(n)}, saatte ${short(h)}`}</span></div>
+ <p class="hint">${esc(j.how)}${j.est?' Kazanç ya da süre kısmen tahminidir.':''}</p>
+ <div class="fields">${fld('pay','Normal kazanç',1)}${j.first!=null?fld('first','Haftanın ilk turu',1):''}${fld('min','Süre (dakika)')}
+  <div><label class="mini" for="mu-${j.id}">Bu hafta bonus</label><select id="mu-${j.id}" data-mult="${j.id}">${[1,1.5,2,3,4,5].map(v=>`<option value="${v}" ${(S.mult[j.id]||1)===v?'selected':''}>${v===1?'yok':v.toLocaleString('tr-TR')+'x'}</option>`).join('')}</select></div></div>
+ <div class="acts">${ok?`<button class="btn line" data-act="ran" data-id="${j.id}">Yaptım, parayı ekle</button>`:''}<span class="hint">Bu hafta ${ran}${j.cap?` / ${j.cap}`:''} tur</span>
+  <label class="check"><input type="checkbox" data-done="${j.id}" ${S.done[j.id]?'checked':''}><span>Daha önce bitirdim</span></label>
+  <label class="check"><input type="checkbox" data-hide="${j.id}" ${S.hidden[j.id]?'checked':''}><span>Bunu önerme</span></label></div></article>`;
+}
+function renderJobs(){
+ const o=new Set(S.owned),sc=j=>net(S,j,val(S,j,'first')!=null&&!S.week.runs[j.id])/minutes(S,j,o);
+ const ok=JOBS.filter(j=>playable(S,j,o)).sort((a,b)=>sc(b)-sc(a)),no=JOBS.filter(j=>!playable(S,j,o)).sort((a,b)=>sc(b)-sc(a));
+ $('#v-jobs').innerHTML=`<div class="strip js-strip">${strip()}</div>${stale()}
+ <p class="lead">Kazancın bu rakamlardan farklıysa üzerine yaz, plan hemen yenilenir. Haftalık turlar perşembe günü sıfırlanır.</p>
+ <section class="sec"><h2>Şu an yapabildiklerin</h2>${ok.map(j=>jobRow(j,o)).join('')||'<p>Yapabileceğin iş görünmüyor.</p>'}</section>
+ <section class="sec"><h2>Henüz yapamadıkların</h2>${no.map(j=>jobRow(j,o)).join('')||'<p>Hepsi açık.</p>'}</section>`;
+}
+function renderFoot(){
+ const src=[['GrindMap','https://grindmap.com/guides/gta-online-heists-payouts'],['GTA Boss','https://www.gtaboss.gg/gta-5-online/guides/solo-money-making-guide-gta-online'],['GTA Top','https://gta-top.com/en/gta-online/businesses'],['GTAside','https://gtaside.com/tips/gta5/best-businesses/'],['TimeSaver','https://timesaver.gg/blog/gta-online-best-things-to-buy']];
+ $('#foot').innerHTML=`<p>Bilgilerin yalnızca bu bilgisayardaki bu tarayıcıda durur. Başka bilgisayara taşımak ya da yedeklemek için dosyaya kaydet, diğer tarafta geri yükle.</p>
+ <p><button class="btn line" data-act="export">Yedeği indir</button> <button class="btn line" data-act="import">Yedeği geri yükle</button> <button class="btn line" data-act="reset">Baştan başla</button><input type="file" id="file" accept=".json,application/json" hidden></p>
+ <p>Fiyat ve kazançlar 28 Aralık 2026'da oyuncu sitelerinden derlendi (1.73 güncellemesi sonrası): ${src.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${n}</a>`).join(', ')}. Rockstar bu rakamları toplu yayımlamıyor ve siteler bazı yerlerde çelişiyor. Büyük bir alımdan önce oyundaki fiyata bak.</p>
+ <p>Rockstar Games ile bağlantısı yoktur.</p>`;
+}
+
+/* ---------- Güncelleme ---------- */
+function outputs(){ // yazarken yalnızca sonuçlar yenilenir, odak kaybolmaz
+ rollWeek();save();
+ if(view==='plan') renderPlan(renderSigns());
+ else{
+  document.querySelectorAll('.js-strip').forEach(e=>e.innerHTML=strip());
+  const o=new Set(S.owned);
+  if(view==='props'){const b=fill(S,o).total;document.querySelectorAll('[data-gain]').forEach(e=>e.textContent=gainText(e.dataset.gain,b,o));}
+  else document.querySelectorAll('[data-rate]').forEach(e=>{const j=JX[e.dataset.rate];if(playable(S,j,o)){const n=net(S,j,val(S,j,'first')!=null&&!S.week.runs[j.id]);e.textContent=`Eline geçen ${fmt(n)}, saatte ${short(n/minutes(S,j,o)*60)}`;}});
+ }
+}
+function render(){
+ const f=document.activeElement,key=f&&(f.id?'#'+f.id:['own','done','hide','flag','set'].map(k=>f.dataset?.[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean));
+ for(const v of ['plan','props','jobs']) $('#v-'+v).hidden=v!==view;
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(document.activeElement!==$('#cash')) $('#cash').value=S.cash?fmt(S.cash):'';
+ rollWeek();save();
+ if(view==='plan'){renderPlan(renderSigns());renderChar();} else if(view==='props') renderProps(); else renderJobs();
+ if(key) $(key)?.focus({preventScroll:true});
+}
+let undo=null,tt;
+function toast(msg,prev){undo=prev||null;const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${prev?'<button data-act="undo">Geri al</button>':''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,8000);}
+const snap=()=>JSON.stringify(S);
+
+document.addEventListener('input',e=>{
+ const t=e.target,d=t.dataset;
+ if(d.money){
+  const v=parseMoney(t.value); t.setAttribute('aria-invalid',v==null); if(v==null) return;
+  if(d.money==='cash') S.cash=v; else if(d.money==='reserve') S.reserve=v; else if(d.money==='target') S.target.price=v;
+  else{const def=d.money==='price'?PX[d.id].price:null; if(t.value.trim()===''||v===def){if(S.ov[d.id]){delete S.ov[d.id][d.money];}} else (S.ov[d.id]??={})[d.money]=v;}
+  outputs();
+ } else if('min' in d){const v=+t.value;if(v>=1){(S.ov[d.id]??={}).min=v;outputs();}}
+ else if(t.id==='hours'){S.hours=+t.value;$('#hv').textContent=S.hours;outputs();}
+ else if(t.id==='tn'){S.target.name=t.value;outputs();}
+ else if(t.id==='rank'){S.rank=t.value?Math.max(1,+t.value):null;outputs();}
+});
+document.addEventListener('change',e=>{
+ const t=e.target,d=t.dataset,flip=(o,k)=>{t.checked?o[k]=true:delete o[k];};
+ if(d.money){const v=d.money==='cash'?S.cash:d.money==='reserve'?S.reserve:d.money==='target'?S.target.price:d.money==='price'?(S.ov[d.id]?.price??PX[d.id].price):val(S,JX[d.id],d.money);
+  t.value=v||d.money!=='cash'&&d.money!=='target'?fmt(v):'';t.removeAttribute('aria-invalid');return;}
+ if(t.name==='players') S.players=+t.value;
+ else if(t.id==='goal') S.goal=t.value;
+ else if(d.set) S[d.set]=t.checked;
+ else if(d.flag) flip(S.flags,d.flag);
+ else if(d.done) flip(S.done,d.done);
+ else if(d.hide) flip(S.hidden,d.hide);
+ else if(d.own){const set=new Set(S.owned);if(t.checked) closure([d.own],set).forEach(i=>set.add(i)); else{set.delete(d.own);PROPS.forEach(p=>p.parent===d.own&&set.delete(p.id));}S.owned=[...set];}
+ else if(d.disc){+t.value?S.disc[d.disc]=+t.value:delete S.disc[d.disc];S.multWeek=weekId();}
+ else if(d.mult){+t.value>1?S.mult[d.mult]=+t.value:delete S.mult[d.mult];S.multWeek=weekId();}
+ else if(t.id==='file'){const f=t.files[0];if(!f)return;f.text().then(x=>{const j=JSON.parse(x);if(!j||j.v!==1)throw 0;const p=snap();S=clean(j);render();toast('Yedek geri yüklendi.',p);}).catch(()=>toast('Bu dosya bir planlayıcı yedeği değil. İndirdiğin .json dosyasını seç.'));t.value='';return;}
+ else return;
+ render();
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button'); if(!b) return;
+ if(b.dataset.view){view=b.dataset.view;render();scrollTo(0,0);return;}
+ const id=b.dataset.id,p=snap();
+ switch(b.dataset.act){
+  case 'ran':{const j=JX[id],first=val(S,j,'first')!=null&&!S.week.runs[id],n=net(S,j,first);S.cash=Math.max(0,S.cash+n);S.week.runs[id]=(S.week.runs[id]||0)+1;S.done[id]=true;render();toast(`${fmt(n)} eklendi. Farklı kazandıysan paranı yukarıdan düzelt.`,p);break;}
+  case 'buy':{if(id==='_target'){S.cash=Math.max(0,S.cash-S.target.price);const n=S.target.name||'Hedefin';S.target={name:'',price:0};S.goal='money';render();toast(`${n} alındı, para düşüldü.`,p);break;}
+   const c=price(S,id);S.cash=Math.max(0,S.cash-c);S.owned.push(id);render();toast(`${fullName(id)} eklendi, ${fmt(c)} düşüldü.`,p);break;}
+  case 'flag':S.flags[id]=true;render();toast('Kaydedildi.',p);break;
+  case 'clearWeek':S.mult={};S.disc={};S.multWeek=null;render();toast('Bonus ve indirimler kaldırıldı.',p);break;
+  case 'export':{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='gta-planner-yedek.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1e3);break;}
+  case 'import':$('#file').click();break;
+  case 'reset':S=DEFAULTS();render();toast('Bütün bilgiler silindi.',p);break;
+  case 'undo':if(undo){S=clean(JSON.parse(undo));undo=null;$('#toast').hidden=true;render();}break;
+ }
+});
+addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){S=load();render();}}); // iki sekme açıksa eşitle
+S=load();renderFoot();render();
+</script>
+</body>
+</html>
