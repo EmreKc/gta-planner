@@ -9,7 +9,7 @@
   about:(money,time)=>`${money}, yaklaşık ${time}`, firstNote:'Haftanın ilk turu olduğu için bonuslu öder. ',
   wait:(d,h,m)=>[d&&`${d} gün`,h&&`${h} saat`,!d&&m&&`${m} dakika`].filter(Boolean).join(' '),
   readyIn:t=>`${t} sonra hazır`, unlock:'Şimdi hazır', unlocked:'Bekleme kaldırıldı.', lastDone:d=>`Son yapılış: ${d}`, bonusBack:d=>`Haftalık bonus dönüşü: ${d}`,
-  resets:(d,t)=>`Hafta ${d} tarihinde sıfırlanır (${t} kaldı).`,
+  resetIn:'Haftalık bonuslar sıfırlanıyor',
   ran:'Yaptım, parayı ekle', finished:'Bitirdim', bought:'Satın aldım',
   targetReady:'Hedefin için yeterli paran var.', neededFor:j=>`${j} için gerekiyor.`,
   payback:(bundle,time)=>`${bundle?`${bundle} birlikte`:'Kendini'} yaklaşık ${time} oynayınca çıkarır.`,

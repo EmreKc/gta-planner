@@ -9,7 +9,7 @@
   about:(money,time)=>`${money}, about ${time}`, firstNote:'First run of the week, so it pays a bonus. ',
   wait:(d,h,m)=>[d&&`${d} d`,h&&`${h} h`,!d&&m&&`${m} min`].filter(Boolean).join(' '),
   readyIn:t=>`Ready in ${t}`, unlock:'Ready now', unlocked:'Wait removed.', lastDone:d=>`Last done: ${d}`, bonusBack:d=>`Weekly bonus returns: ${d}`,
-  resets:(d,t)=>`The week resets ${d} (${t} left).`,
+  resetIn:'Weekly bonuses reset in',
   ran:'Done, add the money', finished:'Done', bought:'I bought it',
   targetReady:'You have enough money for your goal.', neededFor:j=>`Needed for ${j}.`,
   payback:(bundle,time)=>`${bundle?`${bundle} together pay`:'Pays'} for ${bundle?'themselves':'itself'} after about ${time} of play.`,

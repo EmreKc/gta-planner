@@ -13,6 +13,12 @@ const targetName=()=>S.target.name||TX.ui.goalName;
 
 const when=t=>new Date(t).toLocaleString(TX.locale,{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const left=t=>{const m=Math.max(1,Math.ceil((t-Date.now())/6e4));return TX.ui.wait(Math.floor(m/1440),Math.floor(m/60)%24,m%60);};
+/* Weekly reset countdown in the header */
+function drawReset(){
+  const t=nextReset(),m=Math.max(1,Math.ceil((t-Date.now())/6e4)),w=TX.ui.wait;
+  $('#reset-left').textContent=[w(Math.floor(m/1440),Math.floor(m/60)%24,0),w(0,0,m%60)].filter(Boolean).join(' ');
+  $('#reset-at').textContent=when(t);
+}
 const doneBtn=(j,cls='')=>{const c=`class="btn ${cls}" data-id="${j.id}"`;
   return ready(S,j)?`<button ${c} data-act="ran">${TX.ui.ran}</button>`:`<button ${c} data-wait disabled>${TX.ui.readyIn(left(readyAt(S,j)))}</button>`;};
 
@@ -55,7 +61,7 @@ function renderPlan(a){
     <p class="num">${fmt(b.cost)}${b.target?u.reached:b.job?u.forJob(esc(jn(b.job))):u.raises(short(b.I),short(b.I2))}</p></li>`).join('')}</ol>`:`<p>${u.noRoute}</p>`}
   </section>
   <section class="sec"><h2>${u.week}</h2>
-   <p class="lead">${u.weekLead(S.hours)}${alt?u.fallback(esc(jn(alt.j))):''} <span data-reset>${u.resets(when(nextReset()),left(nextReset()))}</span></p>
+   <p class="lead">${u.weekLead(S.hours)}${alt?u.fallback(esc(jn(alt.j))):''}</p>
    <table><thead><tr><th>${u.thJob}</th><th class="r">${u.thRuns}</th><th class="r">${u.thTime}</th><th class="r">${u.thPay}</th></tr></thead>
    <tbody>${rows.map(r=>`<tr><td>${esc(r.j?jn(r.j):TX.s[r.p.id].n)}${r.first?u.firstRun:''}${r.next?` (${Object.values(lootOf(S,r.j)).map(k=>u.loot[k]).join(' + ')})`:''}</td><td class="r num">${r.j?r.runs:u.passive}</td><td class="r num">${mins(r.runs*r.min)}</td><td class="r num">${fmt(r.total)}</td></tr>`).join('')}</tbody>
    <tfoot><tr><td colspan="3">${u.weekTotal}</td><td class="r num">${fmt(w.total)}</td></tr></tfoot></table>

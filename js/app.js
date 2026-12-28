@@ -34,17 +34,17 @@ function outputs(){ // while typing only results refresh, so focus is kept
 const status=()=>weekId()+':'+JOBS.filter(j=>ready(S,j)).map(j=>j.id);
 let drawn='';
 function tick(){
+ drawReset();
  const f=document.activeElement,typing=f&&f.matches('input:not([type=checkbox]):not([type=radio]),select');
  if(status()!==drawn&&!typing) return render(); // if typing, try again on the next tick
  document.querySelectorAll('[data-wait]').forEach(b=>{const j=JX[b.dataset.id];if(!ready(S,j))b.textContent=TX.ui.readyIn(left(readyAt(S,j)));});
- document.querySelectorAll('[data-reset]').forEach(e=>e.textContent=TX.ui.resets(when(nextReset()),left(nextReset())));
 }
 function render(){
  const f=document.activeElement,key=f&&(f.id?'#'+f.id:['own','done','hide','flag','set'].map(k=>f.dataset?.[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean));
  for(const v of ['plan','props','jobs']) $('#v-'+v).hidden=v!==view;
  document.querySelectorAll('nav button').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(document.activeElement!==$('#cash')) $('#cash').value=S.cash?fmt(S.cash):'';
- rollWeek();save();drawn=status();
+ rollWeek();save();drawReset();drawn=status();
  if(view==='plan'){renderPlan(renderSigns());renderChar();} else if(view==='props') renderProps(); else renderJobs();
  if(key) $(key)?.focus({preventScroll:true});
 }

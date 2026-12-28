@@ -27,6 +27,8 @@ button,input,select{font:inherit;color:inherit}
 .saved{display:block;font:400 14px/1.4 var(--body-font);color:var(--soft)}
 .cash label{display:block;font-size:14px;color:var(--soft)}
 .cash input{width:250px;font:700 28px/1.2 var(--sign-font);padding:6px 12px;border:2px solid var(--ink);border-radius:8px;background:var(--field)}
+.reset{display:flex;flex-direction:column;font-size:14px;line-height:1.4;color:var(--soft)}
+.reset b{font:700 20px/1.3 var(--sign-font);color:var(--ink)}
 nav{display:flex;gap:4px;border-bottom:2px solid var(--line)}
 nav button{background:none;border:0;padding:10px 16px;cursor:pointer;color:var(--soft);border-bottom:4px solid transparent;margin-bottom:-2px;font-weight:600}
 nav button[aria-current=page]{color:var(--ink);border-color:var(--sign)}

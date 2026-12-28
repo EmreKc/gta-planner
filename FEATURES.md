@@ -39,6 +39,7 @@ Run the tests with `node test.mjs`.
 - Weekly run counter, "done before" and "don't recommend" toggles.
 
 ### General
+- Countdown to the weekly reset (Thursday 10:00 UTC) at the top right of every tab.
 - TR / EN switch in the header. New users get the browser's language; saves from before the switch existed stay Turkish.
 - "I did it" adds the payout to cash. "I bought it" subtracts the price. Both can be undone.
 - Saved in browser `localStorage`, synced between tabs.
