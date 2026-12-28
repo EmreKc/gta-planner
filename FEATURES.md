@@ -26,7 +26,7 @@ Run the tests with `node test.mjs`.
 
 ### My Properties tab
 - Tick owned properties and upgrades (this does not change cash).
-- Each upgrade says where to check in the game whether you own it.
+- Each property says where to buy it, and each upgrade says where to check whether you own it.
 - Override any price and set a weekly discount.
 - Shows how much each unowned item would add per hour.
 

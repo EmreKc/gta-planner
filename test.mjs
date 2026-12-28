@@ -16,7 +16,8 @@ assert.equal(E.parseMoney('2b','en'),2e9); assert.equal(E.parseMoney('2b','tr'),
 const keys=o=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?keys(v).map(x=>k+'.'+x):[k]).sort();
 assert.deepEqual(keys(LANG.en),keys(LANG.tr));
 for(const l of Object.values(LANG)){for(const p of E.PROPS) assert(l.p[p.id]?.why&&l.ui.cats[p.cat??E.PX[p.parent].cat],p.id);for(const j of E.JOBS) assert(l.j[j.id]?.how,j.id);
- for(const p of E.PROPS) if(p.parent) assert(l.check[p.id]??l.check[p.parent]??l.check[E.PX[p.parent].cat],p.id);}
+ for(const p of E.PROPS) if(p.parent) assert(l.check[p.id]??l.check[p.parent]??l.check[E.PX[p.parent].cat],p.id);
+ for(const k in l.buy) assert(k==='default'||E.PX[k]||l.ui.cats[k],k);}
 // süre bütçesi aşılmaz, haftalık üst sınır korunur
 for(const H of [1,5,10,40]) for(const o of [[],ids]) for(const whole of [false,true]){const r=E.fill(mk({hours:H,players:4}),new Set(o),{whole}).rows;const m=r.reduce((a,x)=>a+x.runs*x.min,0);assert(m<=H*60*1.05+30,`${H} ${m}`);assert(r.filter(x=>x.j?.id==='salv').reduce((a,x)=>a+x.runs,0)<=3);}
 // tek oyuncuya 2+ oyunculu iş önerilmez

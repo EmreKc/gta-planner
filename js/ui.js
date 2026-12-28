@@ -84,12 +84,13 @@ function gainText(id,base,o){
   const ids=closure([id],o),n=fill(S,new Set([...o,...ids])).total,d=(n-base)/S.hours;
   return d>=500?TX.ui.gain(short(d)):'';
 }
-const checkText=p=>p.parent?TX.check[p.id]??TX.check[p.parent]??TX.check[PX[p.parent].cat]:'';
+/* Upgrades: where to see if you own it. Properties: where to buy it. */
+const whereText=p=>p.parent?TX.check[p.id]??TX.check[p.parent]??TX.check[PX[p.parent].cat]:TX.buy[p.id]??TX.buy[p.cat]??TX.buy.default;
 function propRow(p,o,base){
   const own=o.has(p.id),lock=p.parent&&!o.has(p.parent),g=gainText(p.id,base,o),u=TX.ui,discs=[0,10,15,20,25,30,35,40,50,60,70,100],cur=S.disc[p.id]||0;
   if(!discs.includes(cur)) discs.push(cur);
   return `<div class="item ${p.parent?'sub':''} ${lock?'off':''}"><label class="check"><input type="checkbox" data-own="${p.id}" ${own?'checked':''} ${lock?'disabled':''}>
-   <span><span class="name">${esc(TX.p[p.id].n)}</span><span class="desc">${esc(TX.p[p.id].why)}${p.est?u.estPrice:''}</span>${p.parent?`<span class="desc where"><b>${u.checkAt}</b> ${esc(checkText(p))}</span>`:''}<span class="gain num" data-gain="${p.id}">${g}</span></span></label>
+   <span><span class="name">${esc(TX.p[p.id].n)}</span><span class="desc">${esc(TX.p[p.id].why)}${p.est?u.estPrice:''}</span><span class="desc where"><b>${p.parent?u.checkAt:u.buyAt}</b> ${esc(whereText(p))}</span><span class="gain num" data-gain="${p.id}">${g}</span></span></label>
    <div><label class="mini" for="pr-${p.id}">${u.price}</label><input class="num" type="text" id="pr-${p.id}" data-money="price" data-id="${p.id}" value="${fmt(S.ov[p.id]?.price??p.price)}"></div>
    <div><label class="mini" for="ds-${p.id}">${u.discount}</label><select id="ds-${p.id}" data-disc="${p.id}">${discs.map(v=>`<option value="${v}" ${cur===v?'selected':''}>${v?u.pct(v):u.none}</option>`).join('')}</select></div></div>`;
 }

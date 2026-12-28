@@ -30,7 +30,7 @@
   price:'Price', targetPrice:'Price', targetPricePh:'e.g. 8M', rankPh:'e.g. 45', rankHint:'Below 12, apartment heists are not suggested.',
   reserve:'Keep aside', reserveHint:'Money not to be spent, for heist setup and ammo.',
   hard:'I play heists on hard', plus:'I have GTA+', plusHint:'Takes $2,000,000 off the Mansion price.',
-  gain:m=>`Adds ${m} per hour`, estPrice:' Price is an estimate.', checkAt:'Where to check:', discount:'Discount this week', none:'none',
+  gain:m=>`Adds ${m} per hour`, estPrice:' Price is an estimate.', checkAt:'Where to check:', buyAt:'Where to buy:', discount:'Discount this week', none:'none',
   stripBuy:b=>`Buy now: ${b}`, stripPlay:j=>`Play now: ${j}`, stripNext:b=>`. Next purchase: ${b}`,
   stale:'The bonuses and discounts you entered are from an earlier week.', clearAll:'Remove all',
   propsLead:'Tick what you own; your cash does not change. Not sure about an upgrade? Look where its line says: if the game still offers to sell it, you do not own it. Prices are for the cheapest location, so type over them if the game shows otherwise. ',
@@ -68,6 +68,25 @@
   bunker:"Laptop in the Bunker (Disruption Logistics) > Buy Upgrades.",
   mc:"Laptop inside this business (The Open Road) > Buy Upgrades."
  },
+ // where to buy a property: by property, else its category, else the default
+ buy:{
+  "default":"Maze Bank Foreclosures website on your phone.",
+  "acid":"Mutt's workbench in The Freakshop.",
+  "kosatka":"Warstock Cache & Carry website on your phone.",
+  "agency":"Dynasty 8 Executive website on your phone.",
+  "apartment":"Dynasty 8 Real Estate website on your phone.",
+  "mansion":"Prix Luxury Real Estate website on your phone.",
+  "clubhouse":"Maze Bank Foreclosures website on your phone.",
+  mc:"The Open Road, on the laptop in your Clubhouse. Register as MC President first.",
+  "smoke":"Maze Bank Foreclosures website on your phone, once you own the Hands On Car Wash.",
+  "heli":"Maze Bank Foreclosures website on your phone, once you own the Hands On Car Wash.",
+  "office":"Dynasty 8 Executive website on your phone.",
+  "crates":"SecuroServ, on the computer in your CEO Office. Register as CEO first.",
+  "vehwh":"SecuroServ, on the computer in your CEO Office. Register as CEO first.",
+  "terrorbyte":"Warstock Cache & Carry website on your phone.",
+  "kuruma":"Southern San Andreas Super Autos website on your phone.",
+  "mk2":"Warstock Cache & Carry website on your phone."
+ },
  f:{
   firstDose:{n:'I finished the First Dose missions',title:'Finish the First Dose missions',how:'Six free missions, started with Ron from the R marker near Sandy Shores. At the end you get the Brickade 6x6 that houses the Acid Lab.'},
   fooligan:{n:'I did 10 Fooligan Jobs',title:'Complete 10 Fooligan Jobs',how:'Call Dax and ask for work. After the tenth, the Acid Lab equipment upgrade unlocks.'}
@@ -75,11 +94,11 @@
  p:{
   "acid":{n:"Acid Lab",why:"The cheapest production business you can run solo. The First Dose missions give you the Brickade 6x6."},
   "acid.equip":{n:"Equipment Upgrade",why:"Speeds up production and raises the product's value."},
-  "kosatka":{n:"Kosatka",why:"Unlocks the Cayo Perico Heist. Bought from Warstock Cache & Carry."},
+  "kosatka":{n:"Kosatka",why:"Unlocks the Cayo Perico Heist."},
   "kosatka.sparrow":{n:"Sparrow",why:"A helicopter that shortens Cayo preps. Assumed to make a run 20 percent faster."},
   "agency":{n:"Agency",why:"Unlocks the Dr. Dre contract, Security Contracts and Payphone Hits."},
   "autoshop":{n:"Auto Shop",why:"Robbery contracts you can run solo, back to back. The cheapest is Mission Row."},
-  "mckenzie":{n:"McKenzie Field Hangar",why:"Unlocks the Oscar Guzman Flies Again missions and The Titan Job finale. In Grapeseed, bought from Maze Bank Foreclosures."},
+  "mckenzie":{n:"McKenzie Field Hangar",why:"Unlocks the Oscar Guzman Flies Again missions and The Titan Job finale. It is in Grapeseed."},
   "salvage":{n:"Salvage Yard",why:"Gives three vehicle robberies a week."},
   "salvage.tow":{n:"Tow Truck (Beater)",why:"Unlocks towing jobs. The cheap model is enough."},
   "apartment":{n:"High-end apartment",why:"Needed to set up the classic apartment heists. The cheapest is Del Perro Heights."},

@@ -30,7 +30,7 @@
   price:'Fiyat', targetPrice:'Fiyatı', targetPricePh:'örn. 8M', rankPh:'örn. 45', rankHint:'12 altındaysa apartman soygunları önerilmez.',
   reserve:'Kenarda kalsın', reserveHint:'Soygun kurulumu ve mermi için harcanmayacak tutar.',
   hard:'Soygunları zor modda oynarım', plus:'GTA+ üyesiyim', plusHint:'Mansion fiyatından 2.000.000 dolar düşer.',
-  gain:m=>`Saatlik gelire katkısı ${m}`, estPrice:' Fiyat tahminidir.', checkAt:'Nereden bakılır:', discount:'Bu hafta indirim', none:'yok',
+  gain:m=>`Saatlik gelire katkısı ${m}`, estPrice:' Fiyat tahminidir.', checkAt:'Nereden bakılır:', buyAt:'Nereden alınır:', discount:'Bu hafta indirim', none:'yok',
   stripBuy:b=>`Şimdi al: ${b}`, stripPlay:j=>`Şimdi oyna: ${j}`, stripNext:b=>`. Sıradaki alım: ${b}`,
   stale:'Girdiğin bonus ve indirimler önceki haftadan kalma.', clearAll:'Hepsini kaldır',
   propsLead:'Sahip olduklarını işaretle, paran değişmez. Bir geliştirmeyi alıp almadığından emin değilsen satırında yazan yere bak: oyun hâlâ satıyorsa sende yoktur. Fiyatlar en ucuz konuma göredir, oyunda farklı görürsen üzerine yaz. ',
@@ -68,6 +68,25 @@
   bunker:"Bunker'daki dizüstü (Disruption Logistics) > Buy Upgrades.",
   mc:"Bu işletmenin içindeki dizüstü (The Open Road) > Buy Upgrades."
  },
+ // where to buy a property: by property, else its category, else the default
+ buy:{
+  "default":"Telefondaki Maze Bank Foreclosures sitesi.",
+  "acid":"The Freakshop'ta Mutt'ın tezgâhı.",
+  "kosatka":"Telefondaki Warstock Cache & Carry sitesi.",
+  "agency":"Telefondaki Dynasty 8 Executive sitesi.",
+  "apartment":"Telefondaki Dynasty 8 Real Estate sitesi.",
+  "mansion":"Telefondaki Prix Luxury Real Estate sitesi.",
+  "clubhouse":"Telefondaki Maze Bank Foreclosures sitesi.",
+  mc:"Clubhouse'undaki dizüstünde The Open Road. Önce MC President olarak kaydol.",
+  "smoke":"Telefondaki Maze Bank Foreclosures sitesi, Hands On Car Wash'ı aldıktan sonra.",
+  "heli":"Telefondaki Maze Bank Foreclosures sitesi, Hands On Car Wash'ı aldıktan sonra.",
+  "office":"Telefondaki Dynasty 8 Executive sitesi.",
+  "crates":"CEO Office'indeki bilgisayarda SecuroServ. Önce CEO olarak kaydol.",
+  "vehwh":"CEO Office'indeki bilgisayarda SecuroServ. Önce CEO olarak kaydol.",
+  "terrorbyte":"Telefondaki Warstock Cache & Carry sitesi.",
+  "kuruma":"Telefondaki Southern San Andreas Super Autos sitesi.",
+  "mk2":"Telefondaki Warstock Cache & Carry sitesi."
+ },
  f:{
   firstDose:{n:'First Dose görevlerini bitirdim',title:'First Dose görevlerini bitir',how:'Altı ücretsiz görev, Sandy Shores yakınındaki R işaretinden Ron ile başlar. Sonunda Acid Lab\'i kuracağın Brickade 6x6 senin olur.'},
   fooligan:{n:'10 Fooligan Job yaptım',title:'10 Fooligan Job tamamla',how:'Dax\'i telefondan arayıp iş iste. Onuncudan sonra Acid Lab ekipman geliştirmesi açılır.'}
@@ -75,11 +94,11 @@
  p:{
   "acid":{n:"Acid Lab",why:"Tek başına yönetilen en ucuz üretim işi. Brickade 6x6 aracını First Dose görevleri verir."},
   "acid.equip":{n:"Equipment Upgrade",why:"Üretimi hızlandırır ve ürünün değerini artırır."},
-  "kosatka":{n:"Kosatka",why:"Cayo Perico Heist'i açar. Warstock Cache & Carry'den alınır."},
+  "kosatka":{n:"Kosatka",why:"Cayo Perico Heist'i açar."},
   "kosatka.sparrow":{n:"Sparrow",why:"Cayo hazırlıklarını kısaltan helikopter. Turu yüzde 20 hızlandırdığı varsayılır."},
   "agency":{n:"Agency",why:"Dr. Dre kontratını, Security Contract'ları ve Payphone Hit'leri açar."},
   "autoshop":{n:"Auto Shop",why:"Tek başına, beklemeden art arda yapılabilen soygun kontratları. En ucuzu Mission Row."},
-  "mckenzie":{n:"McKenzie Field Hangar",why:"Oscar Guzman Flies Again görevlerini ve The Titan Job finalini açar. Grapeseed'de, Maze Bank Foreclosures'tan alınır."},
+  "mckenzie":{n:"McKenzie Field Hangar",why:"Oscar Guzman Flies Again görevlerini ve The Titan Job finalini açar. Grapeseed'dedir."},
   "salvage":{n:"Salvage Yard",why:"Haftada üç araç soygunu verir."},
   "salvage.tow":{n:"Tow Truck (Beater)",why:"Araç çekme işlerini açar. Ucuz model yeterli."},
   "apartment":{n:"High-end apartman",why:"Klasik apartman soygunlarını kurmak için gerekir. En ucuzu Del Perro Heights."},
