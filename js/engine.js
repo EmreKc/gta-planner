@@ -9,7 +9,7 @@ function readyAt(s,j,t=Date.now()){
 const ready=(s,j,t=Date.now())=>readyAt(s,j,t)<=t;
 
 const DEFAULTS=()=>({v:1,cash:0,reserve:100000,rank:null,players:1,hours:10,hard:false,plus:false,goal:'money',
- target:{name:'',price:0},owned:[],flags:{},done:{},hidden:{},ov:{},disc:{},mult:{},multWeek:null,last:{},week:{id:weekId(),runs:{}}});
+ target:{name:'',price:0},owned:[],flags:{},done:{},hidden:{},ov:{},disc:{},mult:{},multWeek:null,loot:{},last:{},week:{id:weekId(),runs:{}}});
 
 /* Accept only known fields from a stored or imported save */
 function clean(x){
@@ -30,16 +30,41 @@ function clean(x){
  }
  d.multWeek=typeof x.multWeek==='number'?x.multWeek:null;
  if(x.week&&x.week.id===d.week.id) for(const j of JOBS){const v=N((x.week.runs||{})[j.id],0,999,0); if(v) d.week.runs[j.id]=v;}
+ for(const id in LOOT) if(has(x.loot,id)) for(const k of ['target','extra']){const v=x.loot[id]?.[k]; if(typeof v==='string'&&has(LOOT[id][k],v)) (d.loot[id]??={})[k]=v;}
  for(const j of JOBS){const v=N((x.last||{})[j.id],1,Date.now(),null); if(v) d.last[j.id]=v;}
  return d;
 }
 
 const price=(s,id)=>{const p=PX[id];let v=s.ov[id]?.price??p.price;if(id==='mansion'&&s.plus&&s.ov[id]?.price==null)v-=2e6;return Math.round(v*(1-(s.disc[id]||0)/100));};
-const val=(s,j,f)=>{const o=s.ov[j.id]?.[f];if(o!=null)return o;if(s.hard){if(f==='pay'&&j.hard)return j.hard;if(f==='first'&&j.hardFirst)return j.hardFirst;}return j[f];};
+const lootOf=(s,j,picked=true)=>({...LOOT[j.id].def,...(picked&&s.loot[j.id])});
+/* What n people carry out of a heist with selectable loot, before cuts */
+function haul(s,j,first,n,picked){
+ const L=LOOT[j.id],c=lootOf(s,j,picked),t=L.target[c.target],hard=s.hard?1.1:1;
+ if(!L.extra) return (first?t.first:t.v)*hard*t.clear[n-j.minP];
+ const e=n<(L.extra[c.extra].min||1)?L.extra.cash:L.extra[c.extra];
+ return t.v*hard+L.safe+e.v*t.boost*BAGS[n];
+}
+const val=(s,j,f,picked)=>{const o=s.ov[j.id]?.[f];if(o!=null)return o;if(LOOT[j.id]&&(f==='pay'||f==='first'&&j.first))return Math.round(haul(s,j,f==='first',j.minP,picked));if(s.hard){if(f==='pay'&&j.hard)return j.hard;if(f==='first'&&j.hardFirst)return j.hardFirst;}return j[f];};
 const minutes=(s,j,o)=>{if(s.ov[j.id]?.min!=null)return s.ov[j.id].min;let m=j.min;for(const k in j.mods||{})if(o.has(k))m*=j.mods[k];return m;};
-function net(s,j,first){
- const g=first?(val(s,j,'first')??val(s,j,'pay')):val(s,j,'pay');
- return Math.round(g*(s.mult[j.id]||1)*(1-(j.cut||0))/(j.split||1)-(j.fee||0)/(j.split||1));
+/* Whole crew's money after cuts. picked: use the loot chosen for the next run, otherwise the usual loot. */
+function total(s,j,first,n=j.minP,picked=true){
+ let g=first?(val(s,j,'first',picked)??val(s,j,'pay',picked)):val(s,j,'pay',picked);
+ if(LOOT[j.id]) g*=haul(s,j,first,n,picked)/haul(s,j,first,j.minP,picked); // scales a typed-in payout too
+ else if(j.bag) g+=j.bag*(BAGS[n]-1);
+ return g*(s.mult[j.id]||1)*(1-(j.cut||0));
+}
+/* Your money: an even share for heists, everything for host-paid jobs, minus the setup fee */
+function net(s,j,first,n=j.minP,picked=true){
+ return Math.round(total(s,j,first,n,picked)/(j.split||j.shared?n:1)-(j.fee||0)/(j.split?n:1));
+}
+/* Estimated time and take for each possible crew size. The normal duration is for the smallest crew. */
+function crews(s,j,o,first){
+ const base=minutes(s,j,o),out=[];
+ for(let n=j.minP;n<=(j.maxP||4);n++){
+  const min=base*(1-(j.par||0)*(1-j.minP/n)),pay=net(s,j,first,n);
+  out.push({n,min,pay,total:total(s,j,first,n),hour:pay/min*60,faster:1-min/base,cd:n>1&&j.cdCrew||j.cd});
+ }
+ return out;
 }
 const ranked=(s,j)=>!(j.rank&&s.rank!=null&&s.rank<j.rank); // unknown rank counts as high enough
 const playable=(s,j,o)=>!s.hidden[j.id]&&s.players>=j.minP&&ranked(s,j)&&j.needs.every(n=>o.has(n));
@@ -52,8 +77,9 @@ function fill(s,o,{steady=true,whole=false}={}){
   if(!playable(s,j,o)) continue;
   const m=minutes(s,j,o), ran=steady?0:(s.week.runs[j.id]||0);
   let max=j.cap?j.cap-ran:Math.max(1,T/(m+j.cd));
-  if(val(s,j,'first')!=null&&!ran){it.push({j,first:true,pay:net(s,j,true),min:m,max:1});max-=1;}
-  if(max>0) it.push({j,pay:net(s,j,false),min:m,max});
+  const next=!steady&&!!s.loot[j.id],first=val(s,j,'first')!=null&&!ran; // chosen loot counts for one run only
+  if(first||next){it.push({j,first,next,pay:net(s,j,first,j.minP,next),min:m,max:1});max-=1;}
+  if(max>0) it.push({j,pay:net(s,j,false,j.minP,false),min:m,max});
  }
  for(const p of PASSIVE){
   if(!p.needs.every(n=>o.has(n))) continue;
@@ -121,7 +147,7 @@ function roadmap(s,n=6){
 /* Jobs to play now, best first. Jobs still on cooldown go last. */
 function playNow(s){
  const o=new Set(s.owned),seen=new Set();
- let l=fill(s,o,{steady:false}).items.filter(i=>i.j&&i.pay>0&&!seen.has(i.j.id)&&seen.add(i.j.id));
+ let l=fill(s,o,{steady:false}).items.filter(i=>i.j&&i.pay>0&&(i.next||!s.loot[i.j.id])&&!seen.has(i.j.id)&&seen.add(i.j.id));
  if(s.goal==='heists'){const u=l.filter(i=>i.j.heist&&!s.done[i.j.id]);l=[...u,...l.filter(i=>!u.includes(i))];}
  return [...l.filter(i=>ready(s,i.j)),...l.filter(i=>!ready(s,i.j))];
 }

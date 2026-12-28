@@ -39,7 +39,7 @@ function renderSigns(){
    const need=a.buy.cost+S.reserve,miss=need-S.cash,n=j?Math.ceil(miss/j.pay):0;
    R=`<div class="sign small"><span class="tab">${u.nextBuy}</span><h2>${bname}</h2><p class="big num">${u.missing(fmt(miss))}</p>
     <div class="bar" role="img" aria-label="${u.saved_pct(Math.floor(S.cash/need*100))}"><i style="width:${Math.min(100,S.cash/need*100)}%"></i></div>
-    <p>${j&&n<=3&&!j.first?u.runsEnough(n):u.timeToSave(hrs(miss/a.next.I))}${S.reserve?u.keeping(short(S.reserve)):''}</p></div>`;
+    <p>${j&&n<=3&&!j.first&&!j.next?u.runsEnough(n):u.timeToSave(hrs(miss/a.next.I))}${S.reserve?u.keeping(short(S.reserve)):''}</p></div>`;
   } else R=`<div class="sign small"><span class="tab">${u.nextBuy}</span><h2>${u.noBuy}</h2><p>${u.noBuyText}</p></div>`;
   $('#signs').innerHTML=`<div class="gantry">${L}${R}</div>`;
   return a;
@@ -57,7 +57,7 @@ function renderPlan(a){
   <section class="sec"><h2>${u.week}</h2>
    <p class="lead">${u.weekLead(S.hours)}${alt?u.fallback(esc(jn(alt.j))):''} <span data-reset>${u.resets(when(nextReset()),left(nextReset()))}</span></p>
    <table><thead><tr><th>${u.thJob}</th><th class="r">${u.thRuns}</th><th class="r">${u.thTime}</th><th class="r">${u.thPay}</th></tr></thead>
-   <tbody>${rows.map(r=>`<tr><td>${esc(r.j?jn(r.j):TX.s[r.p.id].n)}${r.first?u.firstRun:''}</td><td class="r num">${r.j?r.runs:u.passive}</td><td class="r num">${mins(r.runs*r.min)}</td><td class="r num">${fmt(r.total)}</td></tr>`).join('')}</tbody>
+   <tbody>${rows.map(r=>`<tr><td>${esc(r.j?jn(r.j):TX.s[r.p.id].n)}${r.first?u.firstRun:''}${r.next?` (${Object.values(lootOf(S,r.j)).map(k=>u.loot[k]).join(' + ')})`:''}</td><td class="r num">${r.j?r.runs:u.passive}</td><td class="r num">${mins(r.runs*r.min)}</td><td class="r num">${fmt(r.total)}</td></tr>`).join('')}</tbody>
    <tfoot><tr><td colspan="3">${u.weekTotal}</td><td class="r num">${fmt(w.total)}</td></tr></tfoot></table>
   </section>`;
 }
@@ -84,11 +84,12 @@ function gainText(id,base,o){
   const ids=closure([id],o),n=fill(S,new Set([...o,...ids])).total,d=(n-base)/S.hours;
   return d>=500?TX.ui.gain(short(d)):'';
 }
+const checkText=p=>p.parent?TX.check[p.id]??TX.check[p.parent]??TX.check[PX[p.parent].cat]:'';
 function propRow(p,o,base){
   const own=o.has(p.id),lock=p.parent&&!o.has(p.parent),g=gainText(p.id,base,o),u=TX.ui,discs=[0,10,15,20,25,30,35,40,50,60,70,100],cur=S.disc[p.id]||0;
   if(!discs.includes(cur)) discs.push(cur);
   return `<div class="item ${p.parent?'sub':''} ${lock?'off':''}"><label class="check"><input type="checkbox" data-own="${p.id}" ${own?'checked':''} ${lock?'disabled':''}>
-   <span><span class="name">${esc(TX.p[p.id].n)}</span><span class="desc">${esc(TX.p[p.id].why)}${p.est?u.estPrice:''}</span><span class="gain num" data-gain="${p.id}">${g}</span></span></label>
+   <span><span class="name">${esc(TX.p[p.id].n)}</span><span class="desc">${esc(TX.p[p.id].why)}${p.est?u.estPrice:''}</span>${p.parent?`<span class="desc where"><b>${u.checkAt}</b> ${esc(checkText(p))}</span>`:''}<span class="gain num" data-gain="${p.id}">${g}</span></span></label>
    <div><label class="mini" for="pr-${p.id}">${u.price}</label><input class="num" type="text" id="pr-${p.id}" data-money="price" data-id="${p.id}" value="${fmt(S.ov[p.id]?.price??p.price)}"></div>
    <div><label class="mini" for="ds-${p.id}">${u.discount}</label><select id="ds-${p.id}" data-disc="${p.id}">${discs.map(v=>`<option value="${v}" ${cur===v?'selected':''}>${v?u.pct(v):u.none}</option>`).join('')}</select></div></div>`;
 }
@@ -105,14 +106,21 @@ function renderProps(){
 }
 
 /* ---------- Jobs ---------- */
+function crewCells(j,o){
+  const u=TX.ui,c=crews(S,j,o,val(S,j,'first')!=null&&!S.week.runs[j.id]),best=c.reduce((a,b)=>b.hour>a.hour?b:a,c[0]);
+  return c.map(x=>`<li class="num ${x===best?'best':''}"><b>${u.people(x.n)}</b>~${mins(x.min)}${x.faster>.005?` (${u.faster(u.pct(Math.round(x.faster*100)))})`:''}<br>${j.split||j.shared?`${u.crewTotal(short(x.total))}<br>`:''}${u.crewTake(short(x.pay),short(x.hour))}${j.cdCrew?`<br>${u.cooldown(TX.ui.minutes(x.cd))}`:''}${LOOT[j.id]?.extra&&x.n<(LOOT[j.id].extra[lootOf(S,j).extra].min||1)?`<br>${u.goldSolo}`:''}${x===best?`<em>${u.bestHour}</em>`:''}</li>`).join('');
+}
+const lootPick=j=>{const L=LOOT[j.id],c=L&&lootOf(S,j),u=TX.ui;
+  return L?['target','extra'].filter(k=>L[k]).map(k=>`<div><label class="mini" for="${k}-${j.id}">${k==='target'?u.lootTarget:u.lootExtra}</label><select id="${k}-${j.id}" data-loot="${k}" data-id="${j.id}">${Object.keys(L[k]).map(v=>`<option value="${v}" ${c[k]===v?'selected':''}>${u.loot[v]}</option>`).join('')}</select></div>`).join(''):'';};
 function jobRow(j,o){
   const miss=closure(j.needs,o),ran=S.week.runs[j.id]||0,ok=playable(S,j,o),first=val(S,j,'first')!=null&&!ran,u=TX.ui;
   const block=miss.length?u.required(esc(names(miss))):S.players<j.minP?u.minPlayers(j.minP):!ranked(S,j)?u.needRank(j.rank):S.hidden[j.id]?u.hiddenJob:'';
   const n=net(S,j,first),h=n/minutes(S,j,o)*60, fld=(f,l,m)=>`<div><label class="mini" for="${f}-${j.id}">${l}</label><input class="num" id="${f}-${j.id}" ${m?`type="text" data-money="${f}" value="${fmt(val(S,j,f))}"`:`type="number" min="1" max="2000" data-min value="${Math.round(minutes(S,j,o))}"`} data-id="${j.id}"></div>`;
   return `<article class="job ${ok?'':'locked'}"><div class="head"><h3>${esc(jn(j))}</h3><span class="num" data-rate="${j.id}">${block||u.takeRate(fmt(n),short(h))}</span></div>
   <p class="hint">${esc(TX.j[j.id].how)}${j.est?u.estJob:''}</p>
-  <div class="fields">${fld('pay',u.normalPay,1)}${j.first!=null?fld('first',u.firstPay,1):''}${fld('min',u.duration)}
+  <div class="fields">${lootPick(j)}${fld('pay',LOOT[j.id]?u.grossPay:u.normalPay,1)}${j.first!=null?fld('first',u.firstPay,1):''}${fld('min',u.duration)}
    <div><label class="mini" for="mu-${j.id}">${u.bonus}</label><select id="mu-${j.id}" data-mult="${j.id}">${[1,1.5,2,3,4,5].map(v=>`<option value="${v}" ${(S.mult[j.id]||1)===v?'selected':''}>${v===1?u.none:num(v)+'x'}</option>`).join('')}</select></div></div>
+  ${(j.maxP||4)>j.minP?`<div class="crew"><p class="hint">${u.crew} ${LOOT[j.id]||j.bag?u.crewLoot:j.split?u.crewSplit:u.crewHost}</p><ul data-crew="${j.id}">${crewCells(j,o)}</ul></div>`:''}
   <div class="acts">${ok?doneBtn(j,'line'):''}${ok&&!ready(S,j)?`<button class="btn plain" data-act="ready" data-id="${j.id}">${u.unlock}</button>`:''}<span class="hint">${u.runs(ran,j.cap)}${S.last[j.id]?`. ${u.lastDone(when(S.last[j.id]))}`:''}${ran&&val(S,j,'first')!=null?`. ${u.bonusBack(when(nextReset()))}`:''}</span>
    <label class="check"><input type="checkbox" data-done="${j.id}" ${S.done[j.id]?'checked':''}><span>${u.doneBefore}</span></label>
    <label class="check"><input type="checkbox" data-hide="${j.id}" ${S.hidden[j.id]?'checked':''}><span>${u.dontSuggest}</span></label></div></article>`;

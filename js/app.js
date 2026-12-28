@@ -27,7 +27,7 @@ function outputs(){ // while typing only results refresh, so focus is kept
   document.querySelectorAll('.js-strip').forEach(e=>e.innerHTML=strip());
   const o=new Set(S.owned);
   if(view==='props'){const b=fill(S,o).total;document.querySelectorAll('[data-gain]').forEach(e=>e.textContent=gainText(e.dataset.gain,b,o));}
-  else document.querySelectorAll('[data-rate]').forEach(e=>{const j=JX[e.dataset.rate];if(playable(S,j,o)){const n=net(S,j,val(S,j,'first')!=null&&!S.week.runs[j.id]);e.textContent=TX.ui.takeRate(fmt(n),short(n/minutes(S,j,o)*60));}});
+  else{document.querySelectorAll('[data-crew]').forEach(e=>e.innerHTML=crewCells(JX[e.dataset.crew],o));document.querySelectorAll('[data-rate]').forEach(e=>{const j=JX[e.dataset.rate];if(playable(S,j,o)){const n=net(S,j,val(S,j,'first')!=null&&!S.week.runs[j.id]);e.textContent=TX.ui.takeRate(fmt(n),short(n/minutes(S,j,o)*60));}});}
  }
 }
 /* Which jobs are ready, and which week it is. When this changes the page needs a redraw. */
@@ -75,6 +75,9 @@ document.addEventListener('change',e=>{
  else if(d.done) flip(S.done,d.done);
  else if(d.hide) flip(S.hidden,d.hide);
  else if(d.own){const set=new Set(S.owned);if(t.checked) closure([d.own],set).forEach(i=>set.add(i)); else{set.delete(d.own);PROPS.forEach(p=>p.parent===d.own&&set.delete(p.id));}S.owned=[...set];}
+ else if(d.loot){const L=LOOT[d.id],c={...lootOf(S,JX[d.id]),[d.loot]:t.value};
+  if(Object.keys(L.def).every(k=>c[k]===L.def[k])) delete S.loot[d.id]; else S.loot[d.id]=c;
+  if(S.ov[d.id]){delete S.ov[d.id].pay;delete S.ov[d.id].first;}} // a typed-in payout belonged to the old loot
  else if(d.disc){+t.value?S.disc[d.disc]=+t.value:delete S.disc[d.disc];S.multWeek=weekId();}
  else if(d.mult){+t.value>1?S.mult[d.mult]=+t.value:delete S.mult[d.mult];S.multWeek=weekId();}
  else if(t.id==='file'){const f=t.files[0];if(!f)return;f.text().then(x=>{const j=JSON.parse(x);if(!j||j.v!==1)throw 0;const p=snap();S=clean(j);render();toast(TX.ui.restored,p);}).catch(()=>toast(TX.ui.badFile));t.value='';return;}
@@ -87,7 +90,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.view){view=b.dataset.view;render();scrollTo(0,0);return;}
  const id=b.dataset.id,p=snap();
  switch(b.dataset.act){
-  case 'ran':{rollWeek();const j=JX[id];if(!ready(S,j)){render();break;}const first=val(S,j,'first')!=null&&!S.week.runs[id],n=net(S,j,first);S.cash=Math.max(0,S.cash+n);S.week.runs[id]=(S.week.runs[id]||0)+1;S.done[id]=true;S.last[id]=Date.now();render();toast(TX.ui.added(fmt(n)),p);break;}
+  case 'ran':{rollWeek();const j=JX[id];if(!ready(S,j)){render();break;}const first=val(S,j,'first')!=null&&!S.week.runs[id],n=net(S,j,first);S.cash=Math.max(0,S.cash+n);S.week.runs[id]=(S.week.runs[id]||0)+1;S.done[id]=true;S.last[id]=Date.now();delete S.loot[id];render();toast(TX.ui.added(fmt(n)),p);break;}
   case 'ready':{const j=JX[id];delete S.last[id];if(j.cap&&S.week.runs[id]>=j.cap)S.week.runs[id]=j.cap-1;render();toast(TX.ui.unlocked,p);break;}
   case 'buy':{if(id==='_target'){S.cash=Math.max(0,S.cash-S.target.price);const n=targetName();S.target={name:'',price:0};S.goal='money';render();toast(TX.ui.boughtTarget(n),p);break;}
    const c=price(S,id);S.cash=Math.max(0,S.cash-c);S.owned.push(id);render();toast(TX.ui.boughtItem(fullName(id),fmt(c)),p);break;}

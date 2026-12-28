@@ -105,12 +105,18 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--sign);margin:0;fl
 .item .name{font-weight:700}
 .item.off{opacity:.62}
 .item .desc{color:var(--soft);font-weight:400;display:block;max-width:64ch}
+.item .where{font-size:14px;margin-top:2px}
 .item label.mini,.job label.mini{font-size:13px;color:var(--soft);display:block}
 .gain{color:var(--link);font-weight:600;display:block}
 .job{padding:18px 0;border-top:1px solid var(--line)}
 .job .head{display:flex;gap:8px 20px;align-items:baseline;flex-wrap:wrap}
 .job h3{font:700 19px/1.3 var(--sign-font);margin-right:auto}
 .job .fields{display:grid;grid-template-columns:repeat(4,minmax(0,150px));gap:12px;margin:10px 0}
+.crew ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:6px 0 14px}
+.crew li{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;line-height:1.45}
+.crew li.best{border-color:var(--sign);box-shadow:inset 0 0 0 1px var(--sign)}
+.crew b,.crew em{display:block}
+.crew em{font-style:normal;font-weight:600;color:var(--link)}
 .job .acts{display:flex;gap:10px 22px;flex-wrap:wrap;align-items:center}
 .job.locked h3{color:var(--soft)}
 .note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 14px;margin-bottom:20px;display:flex;gap:8px 18px;align-items:center;flex-wrap:wrap}

@@ -26,6 +26,7 @@ Run the tests with `node test.mjs`.
 
 ### My Properties tab
 - Tick owned properties and upgrades (this does not change cash).
+- Each upgrade says where to check in the game whether you own it.
 - Override any price and set a weekly discount.
 - Shows how much each unowned item would add per hour.
 
@@ -55,7 +56,7 @@ GTA+ takes $2,000,000 off the Mansion before the discount, unless you overrode i
 
 ### Job payout (your take)
 ```
-take = gross × bonus / split − fee / split          (Auto Shop, Casino: gross × 0.9 first)
+take = gross × bonus / split − fee / split          (Auto Shop: gross × 0.9 first)
 ```
 - `gross` is your override if set. Otherwise it is the hard-mode value (if enabled and one exists) or the normal value.
 - The first run of the week uses the first-run value, if the job has one.
@@ -72,14 +73,14 @@ Values at default settings: solo, normal mode, no bonus. Casino and Doomsday ass
 |---|---|---|---|---|---|---|---|
 | Cluckin' Bell Farm Raid | none | 1 | 400K | 600K | 50 | 60 | 480K |
 | KnoWay Out (est) | none | 1 | 245K | 455.7K | 75 | 60 | 196K |
-| Cayo Perico | Kosatka | 1 | 800K | | 75 | 144 | 640K |
+| Cayo Perico (Tequila + cocaine, est) | Kosatka | 1 | 677K | | 75 | 144 | 541K |
 | Titan Job | McKenzie Hangar | 1 | 500K | 750K | 60 | 60 | 500K |
 | Dr. Dre (est) | Agency | 1 | 900K | 1,099.8K | 140 | 60 | 386K |
 | Auto Shop contracts | Auto Shop | 1 | 180K | | 35 | 0 | 309K |
 | Salvage robberies (max 3/week) | Salvage Yard | 1 | 300K | | 75 | 0 | 240K |
 | Tow jobs (est) | Tow Truck | 1 | 45K | | 17 | 3 | 159K |
 | Kortz Center | Art Studio | 1 | 290K | 1,600K | 88 | 144 | 198K |
-| Diamond Casino (est) | Arcade | 2 | 855K | 1,575K | 110 | 48 | 466K |
+| Diamond Casino (cash, est) | Arcade | 2 | 466K | 888K | 110 | 48 | 254K |
 | Doomsday (est) | Facility | 2 | 1,000K | | 210 | 48 | 286K |
 | Fleeca (est) | Apartment, rank 12 | 2 | 125K | 187.5K | 40 | 0 | 188K |
 | Prison Break, Humane, Series A (est) | Apartment, rank 12 | 4 | 118.75K | 178.1K | 80 | 0 | 89K |
@@ -95,7 +96,43 @@ Values at default settings: solo, normal mode, no bonus. Casino and Doomsday ass
 
 \*While playing that job, using the normal take. Cooldown is not included.
 
-Hard mode gross: KnoWay Out 367.5K (first 683,550), Cayo 970K, Titan 750K (first 1,125K).
+Hard mode gross: KnoWay Out 367.5K (first 683,550), Cayo and Casino +10% on the target, Titan 750K (first 1,125K).
+
+### Crew size estimates
+Each job card compares crew sizes.
+```
+time = duration × (1 − par × (1 − smallest crew / people))
+```
+- `par` is the share of the run that extra people can split up, set per job in `js/data.js`. **These are guesses**; no source measures them.
+- Heists split the take evenly. In Cayo, Kortz and Casino a bigger crew also carries out more, so the total grows while each share shrinks. Doomsday and Fleeca pay a fixed total.
+- Full bags brought out by 1, 2, 3, 4 people: 1, 1.9, 2.6, 3.2. **Also a guess**: later bags are harder to fill.
+- Other jobs pay the host in full, whatever the crew size.
+- Cayo and Kortz have a 48-minute cooldown with a crew instead of 144.
+- For comparison only: the plan, the roadmap and "I did it" still use the smallest crew.
+
+### Choosing the loot (Cayo Perico, Diamond Casino)
+Pick what the next run will steal on the job card. The pick applies to the next run only: "Play now", this week's table and "I did it" use it, then it returns to the usual loot. The roadmap always uses the usual loot (Tequila + cocaine, casino cash).
+```
+Cayo   total = (target + 50K safe + bag × boost × bags) × 0.88        (fencing 10%, Pavel 2%)
+Casino total = vault × share cleared × 0.78                          (Lester 5%, support crew 17%)
+your take    = total / people − setup fee                            (Cayo 100K, Casino 25K, paid by the host)
+```
+| Cayo target | Value | Bag boost | | Cayo bag | Full bag |
+|---|---|---|---|---|---|
+| Sinsimito Tequila | 400K | 1.2 | | Gold (2+ people) | 446.6K |
+| Ruby Necklace | 560K | 1.1 | | Cocaine | 360.5K |
+| Bearer Bonds | 616K | 1.05 | | Weed | 318.6K |
+| Pink Diamond | 910K | 1 | | Artwork | 303.8K |
+| Panther Statue (event) | 1,900K | 1 | | Cash | 291.6K |
+
+| Casino vault | Repeat | First of the week | Cleared by 2 / 3 / 4 (guess) |
+|---|---|---|---|
+| Cash | 1,480.5K | 2,753.7K | 85% / 100% / 100% |
+| Artwork | 1,645K | 3,059.7K | 100% / 100% / 100% |
+| Gold | 1,809.5K | 3,365.7K | 85% / 100% / 100% |
+| Diamonds (event) | 2,303K | 4,283.6K | 85% / 100% / 100% |
+
+Elite Challenge bonuses are not included. A payout you type in replaces the calculated total until you change the loot.
 
 ### Cooldowns and the weekly reset
 ```

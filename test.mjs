@@ -3,7 +3,7 @@ import fs from 'node:fs'; import assert from 'node:assert/strict';
 const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
 const src=read('./js/data.js')+read('./js/engine.js');
 await import('./js/lang/tr.js'); await import('./js/lang/en.js');
-const E=new Function(src+';return{PROPS,JOBS,PX,DEFAULTS,clean,fill,pick,roadmap,advise,parseMoney,closure,price,net,JX,rate,weekId,nextReset,readyAt,ready,playNow}')();
+const E=new Function(src+';return{PROPS,JOBS,PX,DEFAULTS,clean,fill,pick,roadmap,advise,parseMoney,closure,price,net,JX,rate,weekId,nextReset,readyAt,ready,playNow,crews,LOOT,total}')();
 const mk=x=>({...E.DEFAULTS(),...x}), ids=E.PROPS.map(p=>p.id);
 // veri bütünlüğü
 assert.equal(new Set(ids).size,ids.length);
@@ -15,7 +15,8 @@ assert.equal(E.parseMoney('2b','en'),2e9); assert.equal(E.parseMoney('2b','tr'),
 // every language has the same keys and covers all data
 const keys=o=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?keys(v).map(x=>k+'.'+x):[k]).sort();
 assert.deepEqual(keys(LANG.en),keys(LANG.tr));
-for(const l of Object.values(LANG)){for(const p of E.PROPS) assert(l.p[p.id]?.why&&l.ui.cats[p.cat??E.PX[p.parent].cat],p.id);for(const j of E.JOBS) assert(l.j[j.id]?.how,j.id);}
+for(const l of Object.values(LANG)){for(const p of E.PROPS) assert(l.p[p.id]?.why&&l.ui.cats[p.cat??E.PX[p.parent].cat],p.id);for(const j of E.JOBS) assert(l.j[j.id]?.how,j.id);
+ for(const p of E.PROPS) if(p.parent) assert(l.check[p.id]??l.check[p.parent]??l.check[E.PX[p.parent].cat],p.id);}
 // süre bütçesi aşılmaz, haftalık üst sınır korunur
 for(const H of [1,5,10,40]) for(const o of [[],ids]) for(const whole of [false,true]){const r=E.fill(mk({hours:H,players:4}),new Set(o),{whole}).rows;const m=r.reduce((a,x)=>a+x.runs*x.min,0);assert(m<=H*60*1.05+30,`${H} ${m}`);assert(r.filter(x=>x.j?.id==='salv').reduce((a,x)=>a+x.runs,0)<=3);}
 // tek oyuncuya 2+ oyunculu iş önerilmez
@@ -27,6 +28,20 @@ for(const g of ['money','passive','heists','target']){const s=mk({goal:g,cash:5e
  const v=mk({last:{salv:t},week:{id:E.weekId(t),runs:{salv:3}}}); assert.equal(E.readyAt(v,E.JX.salv,t),thu); assert(E.ready(v,E.JX.salv,thu));
  v.week.runs.salv=2; assert(E.ready(v,E.JX.salv,t));
  const now=mk({last:{cluckin:Date.now()}}); assert.notEqual(E.playNow(now)[0].j.id,'cluckin'); assert.deepEqual(E.clean(JSON.parse(JSON.stringify(now))).last,now.last);}
+// crew sizes: base matches the solo figures, more people never slower, host pay constant, heists split
+for(const j of E.JOBS){const s=mk({}),c=E.crews(s,j,new Set(),false);assert.equal(c[0].n,j.minP);assert.equal(c[0].min,j.min);assert.equal(c[0].pay,E.net(s,j,false),j.id);
+ c.forEach((x,i)=>{if(i){assert(x.min<=c[i-1].min);assert(j.split||j.shared?x.pay<c[i-1].pay:x.pay===c[0].pay,j.id);}});}
+// selectable loot
+{const j=E.JX.cayo,near=(a,b)=>assert(Math.abs(a/b-1)<.01,`${a} ${b}`);
+ near(E.net(mk({hard:true,loot:{cayo:{target:'tequila',extra:'cash'}}}),j,false),637440); // GTA BOOM's worked solo example
+ for(const id in E.LOOT) for(const k in E.LOOT[id].target){const s=mk({loot:{[id]:{target:k}}}),c=E.crews(s,E.JX[id],new Set(),false);
+  c.forEach((x,i)=>{if(i) assert(x.total>=c[i-1].total,id+k);}); assert.deepEqual(E.clean(JSON.parse(JSON.stringify(s))),s); for(const l of Object.values(LANG)) assert(l.ui.loot[k]);}
+ for(const l of Object.values(LANG)) for(const k in E.LOOT.cayo.extra) assert(l.ui.loot[k]);
+ const base=mk({owned:['kosatka']}),pink=mk({owned:['kosatka'],loot:{cayo:{target:'pink'}}}),o=new Set(['kosatka']);
+ assert.equal(E.fill(base,o).total,E.fill(pink,o).total); // the long-run plan ignores the pick
+ const it=E.playNow(pink).find(i=>i.j.id==='cayo'); assert(it.next&&it.pay>E.playNow(base).find(i=>i.j.id==='cayo').pay);
+ assert.deepEqual(E.clean({loot:{cayo:{target:'__proto__',extra:5},zzz:{}}}).loot,{});
+ const typed=mk({ov:{cayo:{pay:1e6}}}); assert.equal(E.net(typed,j,false),780000);}
 // low rank is never sent to buy an apartment
 for(const g of ['money','heists']) assert(!E.advise(mk({goal:g,rank:5,players:4,cash:5e7})).route.some(r=>r.ids.includes('apartment')),g);
 // hepsi varken çökmüyor
