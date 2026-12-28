@@ -1,8 +1,9 @@
 // Çalıştır: node test.mjs
 import fs from 'node:fs'; import assert from 'node:assert/strict';
-const h=fs.readFileSync(new URL('./gta-planner.html',import.meta.url),'utf8');
-const src=h.match(/<script id="engine">([\s\S]*?)<\/script>/)[1];
-const E=new Function(src+';return{PROPS,JOBS,PX,DEFAULTS,clean,fill,pick,roadmap,advise,parseMoney,closure,price,net,JX,rate,weekId}')();
+const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
+const src=read('./js/data.js')+read('./js/engine.js');
+await import('./js/lang/tr.js'); await import('./js/lang/en.js');
+const E=new Function(src+';return{PROPS,JOBS,PX,DEFAULTS,clean,fill,pick,roadmap,advise,parseMoney,closure,price,net,JX,rate,weekId,nextReset,readyAt,ready,playNow}')();
 const mk=x=>({...E.DEFAULTS(),...x}), ids=E.PROPS.map(p=>p.id);
 // veri bütünlüğü
 assert.equal(new Set(ids).size,ids.length);
@@ -10,11 +11,24 @@ for(const p of E.PROPS) for(const n of [p.parent,...(p.needs||[])].filter(Boolea
 for(const j of E.JOBS) for(const n of j.needs) assert(E.PX[n],n);
 // para girişi
 for(const [t,v] of [['1.500.000',15e5],['1,500,000',15e5],['1,5M',15e5],['2.2m',22e5],['800k',8e5],['1,5',15e5],['$2.200.000',22e5],['250',250],['',0],['abc',null],['3 milyon',3e6]]) assert.equal(E.parseMoney(t),v,t);
+assert.equal(E.parseMoney('2b','en'),2e9); assert.equal(E.parseMoney('2b','tr'),2000); assert.equal(E.parseMoney('1,500k','en'),15e5); assert.equal(E.parseMoney('1.5M','en'),15e5);
+// every language has the same keys and covers all data
+const keys=o=>Object.entries(o).flatMap(([k,v])=>v&&typeof v==='object'?keys(v).map(x=>k+'.'+x):[k]).sort();
+assert.deepEqual(keys(LANG.en),keys(LANG.tr));
+for(const l of Object.values(LANG)){for(const p of E.PROPS) assert(l.p[p.id]?.why&&l.ui.cats[p.cat??E.PX[p.parent].cat],p.id);for(const j of E.JOBS) assert(l.j[j.id]?.how,j.id);}
 // süre bütçesi aşılmaz, haftalık üst sınır korunur
 for(const H of [1,5,10,40]) for(const o of [[],ids]) for(const whole of [false,true]){const r=E.fill(mk({hours:H,players:4}),new Set(o),{whole}).rows;const m=r.reduce((a,x)=>a+x.runs*x.min,0);assert(m<=H*60*1.05+30,`${H} ${m}`);assert(r.filter(x=>x.j?.id==='salv').reduce((a,x)=>a+x.runs,0)<=3);}
 // tek oyuncuya 2+ oyunculu iş önerilmez
 for(const g of ['money','passive','heists','target']){const s=mk({goal:g,cash:5e7,target:{name:'x',price:8e6}});const a=E.advise(s);assert(a.jobs.every(i=>i.j.minP===1));assert(!a.route.some(r=>r.ids.includes('arcade')&&g!=='passive'),g);
  const seen=new Set();for(const r of a.route)for(const i of r.ids){assert(!seen.has(i));seen.add(i);const p=E.PX[i];if(p.parent)assert(seen.has(p.parent));(p.needs||[]).forEach(n=>assert(seen.has(n)));}}
+// cooldowns, weekly limit and reset (Thursday 10:00 UTC)
+{const thu=Date.UTC(2026,11,31,10),t=thu-36e5; assert.equal(E.nextReset(t),thu); assert.equal(E.nextReset(thu),thu+6048e5); assert.equal(E.weekId(thu),E.weekId(t)+1);
+ const c=mk({last:{cayo:t}}); assert(!E.ready(c,E.JX.cayo,t+143*6e4)); assert(E.ready(c,E.JX.cayo,t+144*6e4));
+ const v=mk({last:{salv:t},week:{id:E.weekId(t),runs:{salv:3}}}); assert.equal(E.readyAt(v,E.JX.salv,t),thu); assert(E.ready(v,E.JX.salv,thu));
+ v.week.runs.salv=2; assert(E.ready(v,E.JX.salv,t));
+ const now=mk({last:{cluckin:Date.now()}}); assert.notEqual(E.playNow(now)[0].j.id,'cluckin'); assert.deepEqual(E.clean(JSON.parse(JSON.stringify(now))).last,now.last);}
+// low rank is never sent to buy an apartment
+for(const g of ['money','heists']) assert(!E.advise(mk({goal:g,rank:5,players:4,cash:5e7})).route.some(r=>r.ids.includes('apartment')),g);
 // hepsi varken çökmüyor
 assert.equal(E.advise(mk({owned:ids})).buy,null);
 // indirim, kaydet/yükle, bozuk kayıt
