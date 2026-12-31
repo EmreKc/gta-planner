@@ -30,6 +30,10 @@ Run the tests with `node test.mjs`.
 - Override any price and set a weekly discount.
 - Shows how much each unowned item would add per hour.
 
+### How to play tab
+- Lists every property you have ticked, with what to do and how often, what it connects to, and what it handles for you.
+- A map at the bottom shows how the businesses feed each other.
+
 ### Jobs and Heists tab
 - Jobs split into available and locked (with the reason), sorted by money per minute.
 - Override normal payout, first-run payout and duration.

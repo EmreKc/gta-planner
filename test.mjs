@@ -43,6 +43,12 @@ for(const j of E.JOBS){const s=mk({}),c=E.crews(s,j,new Set(),false);assert.equa
  const it=E.playNow(pink).find(i=>i.j.id==='cayo'); assert(it.next&&it.pay>E.playNow(base).find(i=>i.j.id==='cayo').pay);
  assert.deepEqual(E.clean({loot:{cayo:{target:'__proto__',extra:5},zzz:{}}}).loot,{});
  const typed=mk({ov:{cayo:{pay:1e6}}}); assert.equal(E.net(typed,j,false),780000);}
+// how-to tab: every top-level property has a guide in each language, and no stray keys
+for(const l of Object.values(LANG)){
+ for(const p of E.PROPS) if(!p.parent) assert(l.g[p.id],p.id);
+ for(const k in l.g) assert(['upgrade','labels','map','lead','yours','none'].includes(k)||E.PX[k],k);
+ assert(l.g.upgrade&&l.g.map.items.length>5);
+}
 // low rank is never sent to buy an apartment
 for(const g of ['money','heists']) assert(!E.advise(mk({goal:g,rank:5,players:4,cash:5e7})).route.some(r=>r.ids.includes('apartment')),g);
 // hepsi varken çökmüyor

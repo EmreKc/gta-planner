@@ -140,6 +140,16 @@ function renderJobs(){
   <section class="sec"><h2>${u.canDo}</h2>${ok.map(j=>jobRow(j,o)).join('')||`<p>${u.noneDo}</p>`}</section>
   <section class="sec"><h2>${u.cannot}</h2>${no.map(j=>jobRow(j,o)).join('')||`<p>${u.allOpen}</p>`}</section>`;
 }
+/* ---------- How to play ---------- */
+const guideFor=id=>TX.g[id]||(PX[id].parent?TX.g.upgrade:null);
+function renderGuide(){
+  const G=TX.g,items=PROPS.filter(p=>S.owned.includes(p.id));
+  const row=(g,k)=>g[k]?`<p><b>${G.labels[k]}</b> ${esc(g[k])}</p>`:'';
+  const card=p=>{const g=guideFor(p.id);return `<article class="guide-card"><h3>${esc(fullName(p.id))}</h3>${row(g,'do')}${row(g,'links')}${row(g,'auto')}</article>`;};
+  $('#v-guide').innerHTML=`<p class="lead">${G.lead}</p>
+  <section class="sec"><h2>${G.yours}</h2>${items.length?items.map(card).join(''):`<p>${G.none}</p>`}</section>
+  <section class="sec"><h2>${G.map.title}</h2><ol class="map">${G.map.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></section>`;
+}
 function renderFoot(){
   const u=TX.ui,src=[['GrindMap','https://grindmap.com/guides/gta-online-heists-payouts'],['GTA Boss','https://www.gtaboss.gg/gta-5-online/guides/solo-money-making-guide-gta-online'],['GTA Top','https://gta-top.com/en/gta-online/businesses'],['GTAside','https://gtaside.com/tips/gta5/best-businesses/'],['TimeSaver','https://timesaver.gg/blog/gta-online-best-things-to-buy']];
   $('#foot').innerHTML=`<p>${u.foot1}</p>

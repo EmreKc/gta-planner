@@ -41,11 +41,11 @@ function tick(){
 }
 function render(){
  const f=document.activeElement,key=f&&(f.id?'#'+f.id:['own','done','hide','flag','set'].map(k=>f.dataset?.[k]&&`[data-${k}="${f.dataset[k]}"]`).find(Boolean));
- for(const v of ['plan','props','jobs']) $('#v-'+v).hidden=v!==view;
+ for(const v of ['plan','props','jobs','guide']) $('#v-'+v).hidden=v!==view;
  document.querySelectorAll('nav button').forEach(b=>b.dataset.view===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  if(document.activeElement!==$('#cash')) $('#cash').value=S.cash?fmt(S.cash):'';
  rollWeek();save();drawReset();drawn=status();
- if(view==='plan'){renderPlan(renderSigns());renderChar();} else if(view==='props') renderProps(); else renderJobs();
+ if(view==='plan'){renderPlan(renderSigns());renderChar();} else if(view==='props') renderProps(); else if(view==='jobs') renderJobs(); else renderGuide();
  if(key) $(key)?.focus({preventScroll:true});
 }
 let undo=null,tt;
