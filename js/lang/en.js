@@ -2,6 +2,7 @@
  locale:'en-US',
  ui:{
   title:'GTA Online Planner', cashLabel:'Total cash on your character', cashPh:'e.g. 1,500,000 or 1.5M',
+  install:'Add as app', installIos:'Tap the Share button, then "Add to Home Screen". The app keeps its own data: download a backup here first and restore it in the app.', installMac:'In the menu bar choose File, then "Add to Dock". Download a backup first, in case the app starts empty.',
   navPlan:'Plan', navProps:'My properties', navJobs:'Jobs and heists', navGuide:'How to play',
   saved:'Everything is saved in this browser', saveFail:'This browser does not allow saving. Download a backup file below.',
   now:'right away', minutes:n=>`${n} minutes`, hours:h=>`${h} ${h==='1'?'hour':'hours'}`, pct:v=>`${v}%`, goalName:'Your goal',

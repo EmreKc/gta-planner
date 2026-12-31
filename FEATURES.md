@@ -10,6 +10,7 @@ A static web app (open `gta-planner.html`; Turkish and English UI) that recommen
 | `js/lang/tr.js`, `en.js` | All display text |
 | `js/ui.js` | Rendering |
 | `js/app.js` | State, saving, language, events |
+| `js/pwa.js`, `sw.js`, `manifest.json` | Install button and offline copy. New files must be added to the list in `sw.js` |
 | `css/style.css` | Styles |
 
 Run the tests with `node test.mjs`.
@@ -43,6 +44,8 @@ Run the tests with `node test.mjs`.
 - Weekly run counter, "done before" and "don't recommend" toggles.
 
 ### General
+- Can be installed as an app and works offline. It loads the newest version when opened with a connection. Needs HTTPS (or `localhost`), not a double-clicked file.
+- An iPhone home screen app keeps its own data, separate from Safari: move it with backup and restore.
 - Countdown to the weekly reset (Thursday 10:00 UTC) at the top right of every tab.
 - TR / EN switch in the header. New users get the browser's language; saves from before the switch existed stay Turkish.
 - "I did it" adds the payout to cash. "I bought it" subtracts the price. Both can be undone.

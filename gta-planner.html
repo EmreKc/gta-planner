@@ -10,12 +10,14 @@
 <meta name="theme-color" content="#00694b">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" type="image/png" href="icon.png">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <body>
 <header class="top"><div class="wrap">
   <h1><span data-t="title"></span><span class="saved" id="saved" role="status"></span></h1>
+  <button class="btn line" id="install" data-t="install" hidden></button>
   <div class="seg lang"><button data-lang="tr" lang="tr">TR</button><button data-lang="en" lang="en">EN</button></div>
   <div class="cash"><label for="cash" data-t="cashLabel"></label>
     <input id="cash" type="text" inputmode="text" autocomplete="off" data-money="cash"></div>
@@ -42,5 +44,6 @@
 <script src="js/lang/en.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/app.js"></script>
+<script src="js/pwa.js"></script>
 </body>
 </html>

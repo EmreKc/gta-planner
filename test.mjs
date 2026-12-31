@@ -49,6 +49,17 @@ for(const l of Object.values(LANG)){
  for(const k in l.g) assert(['upgrade','labels','map','lead','yours','none'].includes(k)||E.PX[k],k);
  assert(l.g.upgrade&&l.g.map.items.length>5);
 }
+// offline app: every local file the page uses is saved, and the newest copy wins when online
+{const vm=await import('node:vm'),page=read('./gta-planner.html'),sw=read('./sw.js');
+ const used=[...page.matchAll(/(?:src|href)="([^"#:]+)"/g)].map(m=>m[1]).concat(JSON.parse(read('./manifest.json')).icons.map(i=>i.src));
+ for(const f of used){assert(sw.includes(`'${f}'`),f);assert(fs.existsSync(new URL(f,import.meta.url)),f);}
+ const saved=new Map(),on={};let net=()=>({ok:true,body:'v1',clone(){return this}});
+ vm.runInNewContext(sw,{URL,self:{location:{origin:'https://x'},addEventListener:(t,f)=>on[t]=f},
+  caches:{open:async()=>({put:async(k,v)=>saved.set(k,v),match:async k=>saved.get(k)})},fetch:async()=>net()});
+ const get=()=>{let r;on.fetch({request:{method:'GET',url:'https://x/a.js'},respondWith:p=>r=p});return r;};
+ assert.equal((await get()).body,'v1'); net=()=>({ok:true,body:'v2',clone(){return this}}); assert.equal((await get()).body,'v2');
+ net=()=>{throw new Error('offline')}; assert.equal((await get()).body,'v2');
+ net=()=>({ok:false,body:'500'}); assert.equal((await get()).body,'v2');}
 // low rank is never sent to buy an apartment
 for(const g of ['money','heists']) assert(!E.advise(mk({goal:g,rank:5,players:4,cash:5e7})).route.some(r=>r.ids.includes('apartment')),g);
 // hepsi varken çökmüyor

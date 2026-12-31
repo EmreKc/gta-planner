@@ -2,6 +2,7 @@
  locale:'tr-TR',
  ui:{
   title:'GTA Online Planlayıcı', cashLabel:'Karakterindeki toplam para', cashPh:'örn. 1.500.000 veya 1,5M',
+  install:'Uygulama olarak ekle', installIos:'Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun. Uygulamanın verisi ayrıdır: önce buradan yedek indir, uygulamada geri yükle.', installMac:'Menü çubuğunda Dosya, sonra "Dock\'a Ekle"yi seç. Uygulama boş açılırsa diye önce yedek indir.',
   navPlan:'Plan', navProps:'Mülklerim', navJobs:'İşler ve soygunlar', navGuide:'Nasıl oynanır',
   saved:'Bütün bilgilerin bu tarayıcıda kayıtlı', saveFail:'Bu tarayıcı kayda izin vermiyor. Aşağıdan yedek dosyası indir.',
   now:'hemen', minutes:n=>`${n} dakika`, hours:h=>`${h} saat`, pct:v=>`%${v}`, goalName:'Hedefin',

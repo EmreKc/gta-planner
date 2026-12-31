@@ -49,7 +49,7 @@ function render(){
  if(key) $(key)?.focus({preventScroll:true});
 }
 let undo=null,tt;
-function toast(msg,prev){undo=prev||null;const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${prev?`<button data-act="undo">${TX.ui.undo}</button>`:''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,8000);}
+function toast(msg,prev){undo=prev||null;const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${prev?`<button data-act="undo">${TX.ui.undo}</button>`:''}`;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,msg.length>80?20000:8000);}
 const snap=()=>JSON.stringify(S);
 
 document.addEventListener('input',e=>{
